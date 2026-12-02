@@ -1,6 +1,6 @@
 /* Styles globaux - Thème LA GRAVISTERIE
  * Jour  : crème #f1ece3, encre, terracotta (charte Studio, fond topo)
- * Nuit  : #0d0b0a, rouge laser #ff5a3c
+ * Nuit  : brun sombre #16120f + deux lueurs chaudes (comme le Studio et l'atelier), rouge laser #ff5a3c
  * Motifs : lignes topographiques en fond, coins en équerre, numérotation 01/02
  */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
@@ -75,13 +75,13 @@
 :root[data-theme="dark"],
 [data-theme="dark"] {
   --gv-accent: #ff5a3c;
-  --gv-accent-contrast: #0d0b0a;
+  --gv-accent-contrast: #16120f;
   --gv-accent-soft: rgba(255, 90, 60, 0.12);
   --gv-ink: #f4efe9;
   --gv-muted: #8f857a;
-  --gv-paper: #0d0b0a;
-  --gv-panel: #17130f;
-  --gv-panel-glass: rgba(23, 19, 15, 0.82);
+  --gv-paper: #16120f;
+  --gv-panel: #1e1915;
+  --gv-panel-glass: rgba(30, 25, 21, 0.82);
   --gv-line: rgba(236, 230, 220, 0.2);
   --gv-line-strong: rgba(255, 110, 80, 0.6);
   --gv-warn: #ffb547;
@@ -98,7 +98,7 @@
   --color-border-dark: var(--gv-ink);
   --color-input-border: rgba(255, 255, 255, 0.18);
   --color-background: var(--gv-paper);
-  --color-background-light: #1f1a15;
+  --color-background-light: #26201b;
   --color-error: #ff6b57;
   --color-success: var(--gv-ok);
   /* Couleurs des boutons d'action en mode nuit */
@@ -115,10 +115,10 @@
   --btn-save-border: #2f6a40;
   --btn-save-color: #9fe6b0;
   /* Drag glass — mode nuit */
-  --drag-glass-idle-bg: rgba(23, 19, 15, 0.88);
+  --drag-glass-idle-bg: rgba(30, 25, 21, 0.88);
   --drag-glass-idle-border: rgba(255, 110, 80, 0.12);
   --drag-glass-idle-blur: none;
-  --drag-glass-active-bg: rgba(31, 26, 21, 0.96);
+  --drag-glass-active-bg: rgba(38, 32, 27, 0.96);
   --drag-glass-active-border: rgba(255, 110, 80, 0.3);
   --drag-glass-active-blur: none;
 }
@@ -139,6 +139,12 @@ html {
 
 html[data-theme="dark"] {
   color-scheme: dark;
+  /* Brun sombre avec deux lueurs chaudes très douces, en haut et en bas (même fond que le Studio et l'atelier) */
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255, 140, 100, 0.07), transparent 60%),
+    radial-gradient(90% 60% at 50% 110%, rgba(255, 140, 100, 0.05), transparent 60%),
+    var(--gv-paper);
+  background-attachment: fixed;
 }
 
 body.commande-pointer-drag-active {

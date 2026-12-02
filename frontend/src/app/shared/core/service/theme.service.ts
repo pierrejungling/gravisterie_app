@@ -140,7 +140,7 @@ export class ThemeService {
   }
 
   private updateThemeColor(theme: Theme): void {
-    const themeColor = theme === 'dark' ? '#0d0b0a' : '#f1ece3';
+    const themeColor = theme === 'dark' ? '#16120f' : '#f1ece3';
     let metaThemeColor = document.querySelector('meta[name="theme-color"]');
     
     if (!metaThemeColor) {

@@ -1,6 +1,6 @@
 /* Styles globaux - Thème LA GRAVISTERIE
- * Jour  : blanc cassé, encre, terracotta (charte Studio)
- * Nuit  : nuit profonde, rouge laser
+ * Jour  : crème #f1ece3, encre, terracotta (charte Studio, fond topo)
+ * Nuit  : #0d0b0a, rouge laser #ff5a3c
  * Motifs : lignes topographiques en fond, coins en équerre, numérotation 01/02
  */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
@@ -12,10 +12,10 @@
   --gv-accent-soft: rgba(156, 59, 47, 0.10);
   --gv-ink: #161412;
   --gv-muted: #8a8278;
-  --gv-paper: #f6f4f1;
-  --gv-panel: #ffffff;
-  --gv-panel-glass: rgba(255, 255, 255, 0.86);
-  --gv-line: #e6e0d8;
+  --gv-paper: #f1ece3;
+  --gv-panel: #f8f4ec;
+  --gv-panel-glass: rgba(248, 244, 236, 0.86);
+  --gv-line: #ddd5c8;
   --gv-line-strong: #161412;
   --gv-warn: #b7791f;
   --gv-ok: #3f7a4a;
@@ -36,9 +36,9 @@
   --color-text-light: #6f675e;
   --color-border: var(--gv-line);
   --color-border-dark: var(--gv-ink);
-  --color-input-border: #c9c1b6;
+  --color-input-border: #c9bfae;
   --color-background: var(--gv-paper);
-  --color-background-light: #efebe5;
+  --color-background-light: #e9e3d8;
   --color-error: #b3261e;
   --color-success: var(--gv-ok);
   --spacing-xs: 0.5rem;
@@ -75,14 +75,14 @@
 :root[data-theme="dark"],
 [data-theme="dark"] {
   --gv-accent: #ff5a3c;
-  --gv-accent-contrast: #0d0c0b;
+  --gv-accent-contrast: #0d0b0a;
   --gv-accent-soft: rgba(255, 90, 60, 0.12);
   --gv-ink: #f4efe9;
   --gv-muted: #8f857a;
-  --gv-paper: #0d0c0b;
-  --gv-panel: #191614;
-  --gv-panel-glass: rgba(22, 19, 17, 0.82);
-  --gv-line: rgba(255, 110, 80, 0.16);
+  --gv-paper: #0d0b0a;
+  --gv-panel: #17130f;
+  --gv-panel-glass: rgba(23, 19, 15, 0.82);
+  --gv-line: rgba(236, 230, 220, 0.2);
   --gv-line-strong: rgba(255, 110, 80, 0.6);
   --gv-warn: #ffb547;
   --gv-ok: #8fe3a0;
@@ -98,7 +98,7 @@
   --color-border-dark: var(--gv-ink);
   --color-input-border: rgba(255, 255, 255, 0.18);
   --color-background: var(--gv-paper);
-  --color-background-light: #1f1b18;
+  --color-background-light: #1f1a15;
   --color-error: #ff6b57;
   --color-success: var(--gv-ok);
   /* Couleurs des boutons d'action en mode nuit */
@@ -115,10 +115,10 @@
   --btn-save-border: #2f6a40;
   --btn-save-color: #9fe6b0;
   /* Drag glass — mode nuit */
-  --drag-glass-idle-bg: rgba(25, 22, 20, 0.88);
+  --drag-glass-idle-bg: rgba(23, 19, 15, 0.88);
   --drag-glass-idle-border: rgba(255, 110, 80, 0.12);
   --drag-glass-idle-blur: none;
-  --drag-glass-active-bg: rgba(32, 28, 25, 0.96);
+  --drag-glass-active-bg: rgba(31, 26, 21, 0.96);
   --drag-glass-active-border: rgba(255, 110, 80, 0.3);
   --drag-glass-active-blur: none;
 }

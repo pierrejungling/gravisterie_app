@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#f6f4f1">
+  <meta name="theme-color" content="#f1ece3">
   <script>
     // Thème posé avant Angular pour éviter le flash : choix manuel encore valable,
     // sinon jour / nuit selon le soleil à Spa (même calcul que ThemeService)
@@ -32,7 +32,7 @@
         }
       } catch (e) {}
       document.documentElement.setAttribute('data-theme', theme);
-      document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#0d0c0b' : '#f6f4f1');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', theme === 'dark' ? '#0d0b0a' : '#f1ece3');
     })();
   </script>
 </head>

@@ -14,14 +14,28 @@
   --gv-muted: #8a8278;
   --gv-paper: #f1ece3;
   --gv-panel: #f8f4ec;
-  --gv-panel-glass: rgba(248, 244, 236, 0.86);
+  --gv-panel-glass: color-mix(in srgb, #f8f4ec 62%, transparent);
   --gv-line: #ddd5c8;
   --gv-line-strong: #161412;
   --gv-warn: #b7791f;
   --gv-ok: #3f7a4a;
   --gv-glow: none;
-  --gv-blur: none;
+  --gv-blur: blur(14px) saturate(1.2);
   --gv-topo: url('assets/images/motifs/topo-jour.svg');
+  /* Verre (comme le site Studio) : cartes et menus laissent deviner le relief animé */
+  --gv-card: color-mix(in srgb, var(--gv-panel) 55%, transparent);
+  --gv-card-solid: color-mix(in srgb, var(--gv-panel) 70%, transparent);
+  --gv-pop: color-mix(in srgb, var(--gv-panel) 97%, transparent);
+  --gv-card-blur: blur(9px) saturate(1.2);
+  --gv-pop-blur: blur(18px) saturate(1.3);
+  --gv-bar: color-mix(in srgb, var(--gv-panel) 76%, transparent);
+  /* Boîte posée dans une boîte en verre : voile léger, sans flou */
+  --gv-inner: color-mix(in srgb, var(--gv-panel) 38%, transparent);
+  --gv-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 22px 44px -34px rgba(40, 28, 18, 0.45);
+  --gv-pop-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 30px 70px -30px rgba(40, 28, 18, 0.45);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --gv-shell-rail: 104px;
   --gv-shell-top: 60px;
   --gv-shell-bottom: 72px;
@@ -46,9 +60,11 @@
   --spacing-md: 1.5rem;
   --spacing-lg: 2rem;
   --spacing-xl: 3rem;
-  --border-radius: 2px;
-  --border-radius-lg: 4px;
-  --transition: all 0.2s ease;
+  /* Arrondis du site Studio : --r 16px (cartes), --r-sm 11px (boutons, champs) */
+  --border-radius: 11px;
+  --border-radius-lg: 16px;
+  --gv-r-xs: 7px;
+  --transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
   /* Couleurs des boutons d'action */
   --btn-toggle-prix-bg: #eef1f4;
   --btn-toggle-prix-border: #b9c3cd;
@@ -81,14 +97,20 @@
   --gv-muted: #8f857a;
   --gv-paper: #16120f;
   --gv-panel: #1e1915;
-  --gv-panel-glass: rgba(30, 25, 21, 0.82);
+  --gv-panel-glass: color-mix(in srgb, #1e1915 62%, transparent);
   --gv-line: rgba(236, 230, 220, 0.2);
   --gv-line-strong: rgba(255, 110, 80, 0.6);
   --gv-warn: #ffb547;
   --gv-ok: #8fe3a0;
   --gv-glow: 0 0 18px rgba(255, 90, 60, 0.35);
-  --gv-blur: blur(10px);
+  --gv-blur: blur(14px) saturate(1.2);
   --gv-topo: url('assets/images/motifs/topo-nuit.svg');
+  --gv-card: color-mix(in srgb, var(--gv-panel) 55%, transparent);
+  --gv-card-solid: color-mix(in srgb, var(--gv-panel) 70%, transparent);
+  --gv-inner: color-mix(in srgb, var(--gv-panel) 42%, transparent);
+  --gv-pop: color-mix(in srgb, var(--gv-panel) 97%, transparent);
+  --gv-card-shadow: 0 1px 0 rgba(255, 236, 220, 0.05) inset, 0 22px 44px -30px rgba(0, 0, 0, 0.7);
+  --gv-pop-shadow: 0 1px 0 rgba(255, 236, 220, 0.06) inset, 0 30px 80px -24px rgba(0, 0, 0, 0.8);
 
   --color-primary: var(--gv-ink);
   --color-secondary: var(--gv-panel);
@@ -423,9 +445,29 @@ body.gv-shell .commandes-en-cours-wrapper {
 }
 
 .gv-panel {
-  background: var(--gv-panel);
+  background: var(--gv-card);
   border: 1px solid var(--gv-line);
-  border-radius: var(--border-radius);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
+}
+
+/* Surface en verre réutilisable (cartes de page) et surface flottante (menus, fenêtres) */
+.gv-glass {
+  border-radius: var(--border-radius-lg);
+  background: var(--gv-card);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
+}
+
+.gv-pop {
+  border-radius: var(--border-radius-lg);
+  background: var(--gv-pop);
+  box-shadow: var(--gv-pop-shadow);
+  -webkit-backdrop-filter: var(--gv-pop-blur);
+  backdrop-filter: var(--gv-pop-blur);
 }
 
 .gv-section-title {
@@ -465,6 +507,12 @@ body.gv-shell .commandes-en-cours-wrapper {
   text-transform: uppercase;
   white-space: nowrap;
   text-decoration: none;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), border-color 150ms ease, background-color 150ms ease, color 150ms ease, filter 150ms ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
 
   svg {
     width: 16px;
@@ -474,9 +522,11 @@ body.gv-shell .commandes-en-cours-wrapper {
     stroke-width: 1.8;
   }
 
-  &:hover:not(:disabled) {
-    border-color: var(--gv-line-strong);
-    opacity: 1;
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      border-color: var(--gv-line-strong);
+      opacity: 1;
+    }
   }
 
   &:disabled {
@@ -490,14 +540,18 @@ body.gv-shell .commandes-en-cours-wrapper {
     color: var(--gv-accent-contrast);
     box-shadow: var(--gv-glow);
 
-    &:hover:not(:disabled) {
-      border-color: var(--gv-accent);
-      filter: brightness(1.08);
+    @media (hover: hover) and (pointer: fine) {
+      &:hover:not(:disabled) {
+        border-color: var(--gv-accent);
+        filter: brightness(1.08);
+      }
     }
   }
 
   &--ghost {
     background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   &--danger {
@@ -521,9 +575,10 @@ body.gv-shell .commandes-en-cours-wrapper {
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--color-input-border);
   border-radius: var(--border-radius);
-  background: var(--gv-panel);
+  background: var(--gv-card-solid);
   color: var(--color-text);
   font-size: 0.92rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 
   &::placeholder {
     color: var(--gv-muted);
@@ -563,7 +618,7 @@ body.gv-shell .commandes-en-cours-wrapper {
   gap: 0.3rem;
   padding: 0.14rem 0.5rem;
   border: 1px solid color-mix(in srgb, var(--gv-ink) 22%, transparent);
-  border-radius: var(--border-radius);
+  border-radius: 999px;
   // Fond explicite : sans lui, une pastille posée sur un <button> prend le gris du navigateur
   background: color-mix(in srgb, var(--gv-ink) 5%, transparent);
   font-family: var(--font-mono);
@@ -587,9 +642,12 @@ body.gv-shell .commandes-en-cours-wrapper {
 .gv-kpi {
   position: relative;
   padding: 0.85rem 1rem;
-  background: var(--gv-panel);
+  background: var(--gv-card);
   border: 1px solid var(--gv-line);
-  border-radius: var(--border-radius);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
 
   &__label {
     font-family: var(--font-title);
@@ -659,10 +717,14 @@ body.gv-shell .commandes-en-cours-wrapper {
   border: 1px solid var(--gv-line);
   border-radius: var(--border-radius);
   overflow: hidden;
-  background: var(--gv-panel);
+  background: var(--gv-card);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
 
   button {
     padding: 0.55rem 0.95rem;
+    cursor: pointer;
+    transition: background-color 160ms ease, color 160ms ease;
     border: none;
     border-right: 1px solid var(--gv-line);
     background: transparent;
@@ -714,12 +776,13 @@ body.gv-shell .commandes-en-cours-wrapper {
   z-index: 30;
   margin-bottom: 14px;
   padding: 0.85rem 1.1rem 0.8rem;
-  background: var(--gv-panel-glass);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--gv-pop);
+  backdrop-filter: var(--gv-pop-blur);
+  -webkit-backdrop-filter: var(--gv-pop-blur);
+  box-shadow: var(--gv-card-shadow);
   border: 1px solid var(--gv-line);
   border-left: 3px solid var(--gv-line-strong);
-  border-radius: var(--border-radius);
+  border-radius: var(--border-radius-lg);
 
   .deadline-warning & {
     border-left-color: var(--gv-warn);
@@ -1004,5 +1067,32 @@ body.gv-shell .commandes-en-cours-wrapper {
     gv-code-deco {
       display: none;
     }
+  }
+}
+
+/* Mouvement réduit : pas de déplacement, seulement des fondus courts */
+@media (prefers-reduced-motion: reduce) {
+  .gv-btn:active:not(:disabled) { transform: none; }
+}
+
+/* Cartes répétées en grand nombre (catalogue, listes) : verre sans flou, pour rester fluide */
+.gv-panel.sp-carte,
+.gv-panel.ev {
+  background: var(--gv-card-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Entrées des fenêtres et menus (occasionnelles : animées ; jamais pour ce qui s'ouvre au clavier) */
+@keyframes gv-modal-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+}
+@keyframes gv-menu-in {
+  from { opacity: 0; transform: scale(0.97) translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
   }
 }

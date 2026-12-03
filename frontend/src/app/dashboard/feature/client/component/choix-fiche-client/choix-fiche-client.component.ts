@@ -65,7 +65,10 @@ export type ChoixFicheClient = 'fiche' | 'nouvelle';
         border: 1px solid var(--gv-line);
         border-left: 3px solid var(--gv-accent);
         border-radius: var(--border-radius);
-        background: var(--gv-panel);
+        background: var(--gv-pop);
+        -webkit-backdrop-filter: var(--gv-pop-blur);
+        backdrop-filter: var(--gv-pop-blur);
+        animation: gv-modal-in 220ms var(--ease-out);
         color: var(--gv-ink);
         box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
       }

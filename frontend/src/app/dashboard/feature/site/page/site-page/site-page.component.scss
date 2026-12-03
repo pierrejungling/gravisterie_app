@@ -7,7 +7,10 @@
   margin: 0 0 0.8rem;
   padding: 0.55rem 0.8rem;
   border: 1px solid var(--gv-line-strong);
-  background: var(--gv-paper);
+  background: var(--gv-card);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
   color: var(--gv-ink);
   font-size: 0.85rem;
 }

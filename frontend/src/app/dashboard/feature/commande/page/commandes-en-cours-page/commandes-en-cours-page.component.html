@@ -150,7 +150,7 @@
 
                 <div class="kb-card__foot" (click)="$event.stopPropagation()">
                   <button type="button" class="kb-att" [class.is-attend]="carte.attend" [title]="carte.attend ? 'Le client attend une réponse. Cliquer quand c\'est fait.' : 'Rien à faire côté client. Cliquer si le client attend.'" (click)="basculerAttente(carte.c)">
-                    {{ carte.attend ? 'Client attend' : 'Rien à faire' }}
+                    @if (carte.attend) { <span class="kb-att__mot">Client </span>attend } @else { Rien à faire }
                   </button>
                   <span class="kb-card__nav">
                     @if (col.cle !== 'attente') {

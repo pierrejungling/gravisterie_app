@@ -39,16 +39,21 @@ import { DialogueService } from './dialogue.service';
         display: grid;
         place-items: center;
         padding: 1rem;
-        background: rgba(13, 12, 11, 0.55);
-        backdrop-filter: blur(4px);
-        animation: gvd-fond 0.2s ease;
+        background: rgba(13, 12, 11, 0.42);
+        -webkit-backdrop-filter: blur(3px);
+        backdrop-filter: blur(3px);
+        animation: gvd-fond 180ms ease-out;
       }
       .gvd__panel {
         width: min(460px, 100%);
+        max-height: calc(100dvh - 2rem);
+        overflow-y: auto;
         padding: 1.4rem 1.4rem 1.2rem;
-        background: var(--gv-paper);
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
-        animation: gvd-entree 0.25s ease;
+        background: var(--gv-panel);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: var(--gv-pop-shadow);
+        animation: gvd-entree 220ms var(--ease-out);
       }
       h2 {
         margin: 0.2rem 0 0.7rem;
@@ -68,15 +73,34 @@ import { DialogueService } from './dialogue.service';
       }
       .gvd__actions {
         display: flex;
+        flex-wrap: wrap;
         justify-content: flex-end;
         gap: 0.5rem;
         margin-top: 1.2rem;
+      }
+      /* Les libellés longs passent à la ligne au lieu de sortir de la fenêtre. */
+      .gvd__actions .gv-btn {
+        flex: 1 1 auto;
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.3;
+        padding-top: 0.55rem;
+        padding-bottom: 0.55rem;
       }
       @keyframes gvd-fond {
         from { opacity: 0; }
       }
       @keyframes gvd-entree {
-        from { opacity: 0; transform: translateY(10px) scale(0.98); }
+        from { opacity: 0; transform: translateY(6px) scale(0.97); }
+      }
+      @media (max-width: 420px) {
+        .gvd__actions { flex-direction: column-reverse; }
+        .gvd__actions .gv-btn { width: 100%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .gvd__panel { animation: gvd-fond 180ms ease-out; }
       }
     `,
   ],

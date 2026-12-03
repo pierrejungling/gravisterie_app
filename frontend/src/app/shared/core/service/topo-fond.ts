@@ -86,11 +86,24 @@ export function demarrerFondTopo(): void {
   let champ = new Float32Array(0);
   let couleur = '#161412';
   let opacite = 0.1;
+  let accent = '#9c3b2f';
+
+  // Relief éclairé autour du curseur (comme le site Studio) : souris seulement, grand écran,
+  // dessiné dans un petit calque à bord doux puis posé sur le fond. Rien au doigt.
+  const RAYON = 230;
+  const souris = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const calque = document.createElement('canvas');
+  const cctx = calque.getContext('2d');
+  let cibleX = -1e4, cibleY = -1e4, posX = -1e4, posY = -1e4;
+  let eclat = 0; // 0 → 1, monte quand la souris bouge, retombe quand elle quitte la fenêtre
+  let eclatCible = 0;
+  const eclairageActif = () => !!cctx && souris.matches && largeur > 900;
 
   const lireTheme = () => {
     const nuit = document.documentElement.getAttribute('data-theme') === 'dark';
     couleur = nuit ? '#ff5a3c' : '#161412';
     opacite = nuit ? 0.13 : 0.11;
+    accent = nuit ? '#ff7a5c' : '#9c3b2f';
   };
 
   const dimensionner = () => {
@@ -164,6 +177,40 @@ export function demarrerFondTopo(): void {
     ctx.lineWidth = 1.4;
     ctx.stroke(fort);
     ctx.globalAlpha = 1;
+
+    // Éclairage : on suit la souris en douceur, puis on repasse les mêmes courbes en couleur dans un disque flou.
+    posX += (cibleX - posX) * 0.2;
+    posY += (cibleY - posY) * 0.2;
+    eclat += (eclatCible - eclat) * 0.12;
+    if (cctx && eclat > 0.02 && eclairageActif()) {
+      const dpr = canvas.width / largeur;
+      const cote = Math.ceil(RAYON * 2 * dpr);
+      if (calque.width !== cote) { calque.width = cote; calque.height = cote; }
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cctx.globalCompositeOperation = 'source-over';
+      cctx.clearRect(0, 0, RAYON * 2, RAYON * 2);
+      cctx.translate(RAYON - posX, RAYON - posY);
+      cctx.strokeStyle = accent;
+      cctx.lineJoin = 'round';
+      cctx.lineCap = 'round';
+      cctx.globalAlpha = Math.min(1, opacite * 3.4);
+      cctx.lineWidth = 1.1;
+      cctx.stroke(fin);
+      cctx.lineWidth = 1.6;
+      cctx.stroke(fort);
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cctx.globalAlpha = 1;
+      cctx.globalCompositeOperation = 'destination-in';
+      const g = cctx.createRadialGradient(RAYON, RAYON, 0, RAYON, RAYON, RAYON);
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(0.45, 'rgba(0,0,0,0.55)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      cctx.fillStyle = g;
+      cctx.fillRect(0, 0, RAYON * 2, RAYON * 2);
+      ctx.globalAlpha = eclat;
+      ctx.drawImage(calque, posX - RAYON, posY - RAYON, RAYON * 2, RAYON * 2);
+      ctx.globalAlpha = 1;
+    }
   };
 
   const reduit = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -234,6 +281,18 @@ export function demarrerFondTopo(): void {
   lireTheme();
   dimensionner();
   relancer();
+
+  if (!reduit.matches) {
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      if (eclatCible === 0 && eclat < 0.05) { posX = e.clientX; posY = e.clientY; }
+      cibleX = e.clientX;
+      cibleY = e.clientY;
+      eclatCible = 1;
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => (eclatCible = 0));
+    window.addEventListener('blur', () => (eclatCible = 0));
+  }
 
   window.addEventListener('resize', () => { dimensionner(); dessiner(temps); });
   document.addEventListener('visibilitychange', relancer);

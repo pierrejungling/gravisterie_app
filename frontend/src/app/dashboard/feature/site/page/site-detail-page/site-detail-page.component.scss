@@ -13,7 +13,10 @@
   padding: 1rem 1.2rem;
   border: 1px solid var(--gv-line);
   border-radius: var(--border-radius);
-  background: var(--gv-panel);
+  background: var(--gv-card);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
 
   &__row {
     display: flex;
@@ -95,7 +98,10 @@
   padding: 0.95rem 1.1rem 1.1rem;
   border: 1px solid var(--gv-line);
   border-radius: var(--border-radius);
-  background: var(--gv-panel);
+  background: var(--gv-card);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
   min-width: 0;
 
   h2 {
@@ -445,7 +451,7 @@
   border: 1px solid var(--gv-line);
   border-left: 3px solid var(--gv-accent);
   border-radius: var(--border-radius);
-  background: var(--gv-panel);
+  background: var(--gv-card-solid);
   font-size: 0.82rem;
   line-height: 1.45;
 
@@ -676,7 +682,7 @@
       margin: 0;
       padding: 0.45rem 0.65rem;
       border: 1px solid var(--gv-line);
-      background: var(--gv-paper);
+      background: var(--gv-inner);
       font-size: 0.88rem;
     }
   }
@@ -710,6 +716,15 @@
 }
 
 .sd-boites + .gv-field,
-.sd-boites + .sd-lecture {
+.sd-boites + .sd-lecture,
+.sd-liste--boites + .sd-lecture,
+.sd-liste--boites + .gv-field,
+.sd-texte + .sd-lecture {
   margin-top: 0.9rem;
+}
+
+/* Boîtes de caractéristiques : mêmes arrondis que le reste */
+.sd-liste--boites li,
+.sd-boite {
+  border-radius: var(--border-radius);
 }

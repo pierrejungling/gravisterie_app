@@ -331,7 +331,10 @@
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;
     padding: 1.4rem;
-    background: var(--gv-paper);
+    background: var(--gv-pop);
+    -webkit-backdrop-filter: var(--gv-pop-blur);
+    backdrop-filter: var(--gv-pop-blur);
+    animation: gv-modal-in 220ms var(--ease-out);
 
     h2 {
       font-family: var(--font-title);

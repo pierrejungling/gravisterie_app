@@ -104,7 +104,7 @@
   padding: 0 0.7rem;
   border: 1px solid var(--gv-line);
   border-radius: 999px;
-  background: var(--gv-panel);
+  background: var(--gv-card-solid);
   color: var(--color-text);
   font-size: 0.8rem;
   font-weight: 600;
@@ -194,7 +194,10 @@
   border: 1px solid var(--gv-line);
   border-top: 2px solid var(--kb-c);
   border-radius: var(--border-radius);
-  background: color-mix(in srgb, var(--gv-panel) 72%, transparent);
+  background: var(--gv-card);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
   transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
 
   &.is-cible {
@@ -218,7 +221,7 @@
       flex-shrink: 0;
       width: 8px;
       height: 8px;
-      border-radius: 2px;
+      border-radius: var(--gv-r-xs);
       background: var(--kb-c);
     }
 
@@ -311,6 +314,7 @@
 
 /* ---------- Carte ---------- */
 .kb-card {
+  container-type: inline-size;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -320,7 +324,7 @@
   border: 1px solid var(--gv-line);
   border-left: 3px solid color-mix(in srgb, var(--gv-ink) 22%, transparent);
   border-radius: var(--border-radius);
-  background: var(--gv-panel);
+  background: var(--gv-card-solid);
   color: var(--gv-ink);
   cursor: pointer;
   touch-action: manipulation;
@@ -411,7 +415,7 @@
 .kb-new {
   flex-shrink: 0;
   padding: 0.05rem 0.35rem;
-  border-radius: 4px;
+  border-radius: var(--gv-r-xs);
   background: var(--gv-accent);
   color: #fff;
   font-family: var(--font-mono);
@@ -427,14 +431,14 @@
 
   &--warn {
     padding: 0.05rem 0.35rem;
-    border-radius: 4px;
+    border-radius: var(--gv-r-xs);
     color: var(--gv-warn);
     background: color-mix(in srgb, var(--gv-warn) 14%, transparent);
   }
 
   &--danger {
     padding: 0.05rem 0.35rem;
-    border-radius: 4px;
+    border-radius: var(--gv-r-xs);
     color: #fff;
     background: #b03a2e;
   }
@@ -842,4 +846,33 @@
     width: auto;
     font-size: 0.8rem;
   }
+}
+
+/* Carte étroite : « Attend » tient en entier à côté des flèches, au lieu de « Clie… » */
+@container (max-width: 205px) {
+  .kb-att__mot { display: none; }
+  .kb-att { text-transform: capitalize; text-overflow: clip; padding: 0 0.4rem; }
+  .kb-pill { gap: 0.2rem; padding: 0 0.3rem; font-size: 0.66rem; }
+  .kb-pill span { font-size: 0.6rem; }
+}
+/* Très étroite (petit écran d'ordinateur, 7 colonnes) : la pastille devient un point rouge, le détail reste au survol */
+@container (max-width: 165px) {
+  .kb-att.is-attend {
+    flex: none;
+    width: 26px;
+    padding: 0;
+    font-size: 0;
+    position: relative;
+  }
+  .kb-att.is-attend::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .kb-pill { font-size: 0.62rem; padding: 0 0.22rem; }
 }

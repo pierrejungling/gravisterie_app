@@ -439,7 +439,7 @@
   i {
     width: 9px;
     height: 9px;
-    border-radius: 2px;
+    border-radius: var(--gv-r-xs);
   }
 
   em {
@@ -689,7 +689,10 @@
   padding: 0.8rem 0.9rem;
   border: 1px solid var(--gv-line);
   border-radius: var(--border-radius);
-  background: var(--gv-panel);
+  background: var(--gv-card);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
   color: var(--gv-ink);
   text-align: left;
   text-decoration: none;

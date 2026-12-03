@@ -160,7 +160,7 @@ svg {
     min-height: 22px !important;
     padding: 0;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--gv-r-xs);
     background: transparent;
     color: var(--gv-muted);
     cursor: pointer;

@@ -13,7 +13,7 @@
 .nouvelle-commande-container {
   max-width: 900px;
   margin: 0 auto;
-  background: var(--color-secondary);
+  background: var(--gv-inner);
   border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   padding: 2rem;
@@ -81,7 +81,7 @@
   }
 
   .toggle-slider::before {
-    background-color: #f5f5f5;
+    background: var(--gv-card-solid);
   }
 
   .toggle-input:checked + .toggle-slider::before {
@@ -209,8 +209,8 @@
 .btn-action-bar {
   padding: 0.5rem 1rem;
   border: 1px solid var(--color-input-border);
-  border-radius: 4px;
-  background: var(--color-secondary);
+  border-radius: var(--gv-r-xs);
+  background: var(--gv-card-solid);
   color: var(--color-text);
   font-size: 0.875rem;
   font-weight: 500;
@@ -218,14 +218,14 @@
   min-height: 36px;
   height: 36px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
   &:hover:not(:disabled) {
-    background: var(--color-background-light);
+    background: var(--gv-card-solid);
     border-color: var(--color-border);
   }
 
@@ -258,7 +258,7 @@
   }
 
   &.btn-edit {
-    background: var(--color-background-light);
+    background: var(--gv-card-solid);
     border: 1px solid var(--color-border);
     color: var(--color-text);
 
@@ -292,7 +292,7 @@
   }
 
   &.btn-delete {
-    background: var(--color-background-light);
+    background: var(--gv-card-solid);
     border: 1px solid var(--color-error);
     color: var(--color-error);
 
@@ -315,7 +315,7 @@
     }
 
     &:disabled {
-      background: var(--color-background-light);
+      background: var(--gv-card-solid);
       border-color: var(--color-border);
       color: var(--color-text-light);
     }
@@ -365,7 +365,7 @@
   height: 18px;
   background-color: #f44336; // Rouge par défaut (client attend)
   border-radius: 9px;
-  transition: all 0.3s ease;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
   flex-shrink: 0;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 
@@ -378,7 +378,7 @@
     background-color: var(--color-secondary);
     top: 2px;
     left: 2px;
-    transition: all 0.3s ease;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   }
 }
@@ -424,7 +424,10 @@
   padding: 1.5rem 1.5rem 2rem;
   border-radius: 12px;
   border: 1px solid var(--color-border);
-  background: var(--color-secondary);
+  background: var(--gv-card);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
 
   &:first-of-type {
     padding-top: 0.5rem; // Moins d'espace sous le titre "Tryptique Baobab"
@@ -485,7 +488,7 @@
     padding: 1rem;
     border: 2px dashed var(--color-border);
     border-radius: 8px;
-    background: var(--color-background-light);
+    background: var(--gv-inner);
     cursor: pointer;
     transition: border-color 0.2s, background-color 0.2s, transform 0.2s, box-shadow 0.2s;
 
@@ -523,7 +526,7 @@
     gap: 0.5rem;
     padding: 0.5rem 0.75rem;
     margin-bottom: 0.25rem;
-    background: var(--color-background-light);
+    background: var(--gv-inner);
     border-radius: 6px;
     font-size: 0.9rem;
     color: var(--color-text);
@@ -533,7 +536,7 @@
     width: 40px;
     height: 40px;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: var(--gv-r-xs);
     flex-shrink: 0;
   }
 
@@ -559,7 +562,7 @@
     background: transparent;
     color: var(--color-text-light);
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: var(--gv-r-xs);
     font-size: 1rem;
     line-height: 1;
 
@@ -642,7 +645,7 @@
 }
 
 .input-wrapper {
-  transition: all 0.3s ease;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
   margin-bottom: 1.5rem;
 
   // Griser tous les champs désactivés
@@ -650,7 +653,7 @@
     &.disabled,
     .input.disabled {
       .floating-input {
-        background: var(--color-background-light) !important;
+        background: var(--gv-card-solid) !important;
         color: var(--color-text-light) !important;
         cursor: not-allowed !important;
         opacity: 0.7;
@@ -660,7 +663,7 @@
 
     .floating-input:disabled,
     .floating-input[readonly] {
-      background: var(--color-background-light) !important;
+      background: var(--gv-card-solid) !important;
       color: var(--color-text-light) !important;
       cursor: not-allowed !important;
       opacity: 0.7;
@@ -679,7 +682,7 @@
       font-size: 1rem;
       color: var(--color-text-light);
       pointer-events: none;
-      transition: all 0.3s ease;
+      transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
       background: var(--color-secondary);
       padding: 0 0.25rem;
       transform-origin: left top;
@@ -696,10 +699,10 @@
       padding: 0.875rem 0.75rem;
       padding-top: 1.5rem;
       border: 1px solid var(--color-input-border);
-      border-radius: 4px;
+      border-radius: var(--gv-r-xs);
       font-size: 1rem;
       font-family: inherit;
-      background: var(--color-secondary);
+      background: var(--gv-card-solid);
       color: var(--color-text);
       /* Pas de transition sur height : sinon l'auto-grow lit un scrollHeight incorrect. */
       transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
@@ -726,7 +729,7 @@
 
       &:disabled,
       &[readonly] {
-        background: var(--color-background-light) !important;
+        background: var(--gv-card-solid) !important;
         cursor: not-allowed !important;
         color: var(--color-text-light) !important;
         opacity: 0.7;
@@ -801,7 +804,7 @@
     user-select: none;
     padding: 0.5rem 1rem;
     border-radius: 6px;
-    transition: all 0.2s ease;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
     border: 2px solid transparent;
 
     &:hover:not(.disabled) {
@@ -837,7 +840,7 @@
     padding: 1rem 1.5rem;
     border-radius: 8px;
     border: 2px solid;
-    transition: all 0.3s ease;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
     background: rgba(244, 67, 54, 0.1);
     border-color: #f44336;
 
@@ -899,7 +902,7 @@
     font-size: 0.875rem;
     font-family: inherit;
     resize: vertical;
-    background: var(--color-secondary);
+    background: var(--gv-card-solid);
     color: var(--color-text);
     transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease, color 0.3s ease;
     overflow: hidden;
@@ -916,7 +919,7 @@
 
     &:disabled,
     &[readonly] {
-      background: var(--color-background-light) !important;
+      background: var(--gv-card-solid) !important;
       color: var(--color-text-light) !important;
       cursor: not-allowed !important;
       opacity: 0.7;
@@ -926,7 +929,7 @@
   &.calculated-field {
     ::ng-deep app-floating-label-input {
       .floating-input {
-        background: var(--color-background-light) !important;
+        background: var(--gv-card-solid) !important;
         color: var(--color-text-light) !important;
         cursor: default !important;
         opacity: 0.8 !important;
@@ -938,13 +941,13 @@
 
 /* Mode sombre : champ calculé */
 :host-context([data-theme="dark"]) .input-wrapper.calculated-field ::ng-deep .floating-input {
-  background: var(--color-background-light) !important;
+  background: var(--gv-card-solid) !important;
   color: var(--color-text-light) !important;
   border-color: var(--color-border) !important;
 }
 
 .address-section {
-  background: var(--color-background-light);
+  background: var(--gv-inner);
   padding: 1rem;
   border-radius: 12px;
   margin-bottom: 1.5rem;
@@ -1011,7 +1014,7 @@
   padding: 0.75rem 1rem;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
-  background: #f8f9fa;
+  background: var(--gv-card-solid);
 }
 
 .remise-total {
@@ -1033,14 +1036,14 @@
   margin-bottom: 0.75rem;
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  background: #f3e8ff;
+  background: rgba(147, 51, 234, 0.10);
   color: #6b3fa0;
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .support-item--remise {
-  background: #faf5ff;
+  background: rgba(147, 51, 234, 0.05);
   border-color: #d4b4f0;
 }
 
@@ -1128,7 +1131,7 @@
   padding: 1rem;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
-  background: #f8f9fa;
+  background: var(--gv-card-solid);
   transition: opacity 0.2s ease, background-color 0.2s ease;
 
   &--inactif {
@@ -1137,7 +1140,7 @@
   }
 
   &--remise {
-    background: #faf5ff;
+    background: rgba(147, 51, 234, 0.05);
     border-color: #d4b4f0;
   }
 }
@@ -1185,7 +1188,7 @@
     height: 22px;
     background-color: #f44336; // Rouge par défaut (prix pour X unités)
     border-radius: 11px;
-    transition: all 0.3s ease;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
     flex-shrink: 0;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 
@@ -1198,7 +1201,7 @@
       background-color: var(--color-secondary);
       top: 2px;
       left: 2px;
-      transition: all 0.3s ease;
+      transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     }
   }
@@ -1246,8 +1249,8 @@
   margin-top: 0.5rem;
   margin-bottom: 1rem;
   padding: 0.5rem;
-  background: #f8f9fa;
-  border-radius: 4px;
+  background: var(--gv-card-solid);
+  border-radius: var(--gv-r-xs);
 
   .support-unites-counter {
     display: flex;
@@ -1262,7 +1265,7 @@
     font-size: 1rem;
     border: 1px solid var(--color-input-border);
     border-radius: 6px;
-    background: var(--color-secondary);
+    background: var(--gv-card-solid);
     color: var(--color-text);
     font-variant-numeric: tabular-nums;
 
@@ -1285,7 +1288,7 @@
     padding: 0 0 2px;
     border: 1px solid var(--color-input-border);
     border-radius: 6px;
-    background: var(--color-secondary);
+    background: var(--gv-card-solid);
     color: var(--color-text);
     font-size: 1.25rem;
     font-weight: 600;
@@ -1293,7 +1296,7 @@
     cursor: pointer;
 
     &:hover {
-      background: var(--color-background-light);
+      background: var(--gv-card-solid);
       border-color: var(--color-border);
     }
   }
@@ -1304,15 +1307,15 @@
   padding: 0.5rem 1rem;
   border: 1px solid #dee2e6;
   border-radius: 6px;
-  background: var(--color-secondary);
+  background: var(--gv-card-solid);
   color: var(--color-text);
   font-size: 0.875rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
   margin-top: 0.5rem;
 
   &:hover:not(:disabled) {
-    background: #f8f9fa;
+    background: var(--gv-card-solid);
     border-color: #ced4da;
   }
 
@@ -1334,7 +1337,7 @@
 }
 
 .btn-add-support.btn-add-remise {
-  background: #f3e8ff;
+  background: rgba(147, 51, 234, 0.10);
   border-color: #c9a6e8;
   color: #6b3fa0;
 
@@ -1426,7 +1429,7 @@
 }
 
 .btn-remove-support {
-  background: var(--color-background-light);
+  background: var(--gv-card-solid);
   border-color: var(--color-error);
   color: var(--color-error);
 
@@ -1451,7 +1454,7 @@
 .prix-recapitulatif {
   margin-top: 1.5rem;
   padding: 1rem;
-  background: #f8f9fa;
+  background: var(--gv-card-solid);
   border-radius: 8px;
   border: 1px solid #e0e0e0;
 }
@@ -1469,8 +1472,8 @@
   font-size: 0.9375rem;
 
   thead {
-    background: #f8f9fa;
-    border-radius: 4px 4px 0 0;
+    background: var(--gv-card-solid);
+    border-radius: var(--gv-r-xs) 4px 0 0;
   }
 
   th {
@@ -1494,7 +1497,7 @@
       border-bottom: 1px solid #e0e0e0;
 
       &:hover {
-        background: #f8f9fa;
+        background: var(--gv-card-solid);
       }
     }
 
@@ -1530,7 +1533,7 @@
     }
 
     .total-row {
-      background: #f8f9fa;
+      background: var(--gv-card-solid);
       border-top: 2px solid #e0e0e0;
       border-bottom: none;
 
@@ -1573,7 +1576,7 @@
       td {
         position: relative;
         padding: 0.7rem 0;
-        background: #f8f9fa;
+        background: var(--gv-card-solid);
         border: none;
         color: #222;
         font-size: 0.8125rem;
@@ -1599,7 +1602,7 @@
       z-index: 1;
       display: inline-block;
       padding-right: 0.75rem;
-      background: #f8f9fa;
+      background: var(--gv-card-solid);
       color: #222;
     }
 
@@ -1625,13 +1628,13 @@
     }
 
     .recap-section--benef td {
-      background: #d8f3e2;
+      background: rgba(34, 197, 94, 0.16);
       color: #146c36;
     }
 
     .recap-section--remise td,
     .recap-remise td {
-      background: #f3e8ff;
+      background: rgba(147, 51, 234, 0.10);
       color: #6b3fa0;
     }
 
@@ -1654,7 +1657,7 @@
     }
 
     .loss-row td {
-      background: #fde2e1;
+      background: rgba(220, 38, 38, 0.10);
       color: #c62828;
     }
 
@@ -1673,8 +1676,8 @@
 .recap-summary {
   margin-top: 1rem;
   padding: 1rem;
-  background: #f8f9fa;
-  border-radius: 4px;
+  background: var(--gv-card-solid);
+  border-radius: var(--gv-r-xs);
   border-top: 2px solid #b3d9ff;
 
   .recap-summary-item {
@@ -1698,7 +1701,7 @@
     }
 
     &.loss-item {
-      background: #fde2e1;
+      background: rgba(220, 38, 38, 0.10);
       margin: 0.5rem -1rem -1rem -1rem;
       padding: 0.875rem 1rem;
       border-radius: 0 0 4px 4px;
@@ -1734,7 +1737,7 @@
 
 /* Mode sombre : section frais / supports */
 :host-context([data-theme="dark"]) .lignes-prix-total {
-  background: var(--color-secondary) !important;
+  background: var(--gv-inner) !important;
   border-color: var(--color-border) !important;
 }
 
@@ -1760,7 +1763,7 @@
 }
 
 :host-context([data-theme="dark"]) .ligne-prix-select {
-  background-color: var(--color-secondary) !important;
+  background: var(--gv-card-solid) !important;
   border-color: var(--color-border) !important;
   color: var(--color-text) !important;
 }
@@ -1770,7 +1773,7 @@
 }
 
 :host-context([data-theme="dark"]) .support-item {
-  background: var(--color-secondary) !important;
+  background: var(--gv-inner) !important;
   border-color: var(--color-border) !important;
 
   &--inactif {
@@ -1785,17 +1788,17 @@
 }
 
 :host-context([data-theme="dark"]) .support-prix-pour-unites {
-  background: var(--color-background-light) !important;
+  background: var(--gv-inner) !important;
   border-color: var(--color-border) !important;
 }
 
 :host-context([data-theme="dark"]) .prix-recapitulatif {
-  background: var(--color-background-light) !important;
+  background: var(--gv-inner) !important;
   border-color: var(--color-border) !important;
 }
 
 :host-context([data-theme="dark"]) .recap-table thead {
-  background: var(--color-secondary) !important;
+  background: var(--gv-inner) !important;
 }
 
 :host-context([data-theme="dark"]) .recap-table th {
@@ -1808,7 +1811,7 @@
 }
 
 :host-context([data-theme="dark"]) .recap-table tbody tr.recap-separator td {
-  background: var(--color-background-light) !important;
+  background: var(--gv-inner) !important;
   color: var(--color-text) !important;
 }
 
@@ -1826,12 +1829,12 @@
 }
 
 :host-context([data-theme="dark"]) .recap-table tbody .total-row {
-  background: var(--color-secondary) !important;
+  background: var(--gv-inner) !important;
   border-top-color: var(--color-border) !important;
 }
 
 :host-context([data-theme="dark"]) .recap-table tbody .recap-section td {
-  background: var(--color-secondary) !important;
+  background: var(--gv-inner) !important;
   color: var(--color-text) !important;
 }
 
@@ -1868,7 +1871,7 @@
 }
 
 :host-context([data-theme="dark"]) .recap-summary {
-  background: var(--color-secondary) !important;
+  background: var(--gv-inner) !important;
   border-top-color: var(--color-border) !important;
 }
 
@@ -1922,7 +1925,7 @@
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
 }
 
 .btn-cancel {
@@ -1977,16 +1980,16 @@
   border: 1px solid var(--color-border);
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  background: var(--color-secondary);
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
+  background: var(--gv-card-solid);
 
   &:hover {
-    background: var(--color-background-light);
+    background: var(--gv-card-solid);
     border-color: var(--color-input-border);
   }
 
   &.selected {
-    background: var(--color-background-light);
+    background: var(--gv-card-solid);
     border-color: var(--color-success);
   }
 
@@ -2016,7 +2019,10 @@
   padding: 2rem 1.5rem;
   border-radius: 12px;
   border: 1px solid var(--color-border);
-  background: var(--color-secondary);
+  background: var(--gv-card);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
 }
 
 .statuts-list {
@@ -2031,7 +2037,7 @@
   gap: 0.75rem;
   padding: 0.75rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
 
   &:hover {
     opacity: 0.8;
@@ -2058,8 +2064,8 @@
   border: 1px solid var(--color-border);
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  background: var(--color-secondary);
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
+  background: var(--gv-card-solid);
 }
 
 .statut-checkbox-label:hover {
@@ -2107,7 +2113,7 @@
 
 .statut-checkbox-label.disabled {
   opacity: 0.5;
-  background: #f5f5f5;
+  background: var(--gv-card-solid);
   cursor: not-allowed;
 }
 
@@ -2181,7 +2187,7 @@
 
 .delete-confirm-body {
   padding: 1.5rem;
-  background: var(--color-secondary);
+  background: var(--gv-inner);
 
   p {
     margin: 0 0 1rem 0;
@@ -2203,7 +2209,7 @@
   display: flex;
   justify-content: flex-end;
   gap: 1rem;
-  background: var(--color-background-light);
+  background: var(--gv-inner);
 }
 
 .btn-cancel-delete,
@@ -2214,7 +2220,7 @@
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
 }
 
 .btn-cancel-delete {
@@ -2255,7 +2261,7 @@
 
 :root[data-theme="dark"] .delete-confirm-body,
 [data-theme="dark"] .delete-confirm-body {
-  background: var(--color-secondary);
+  background: var(--gv-inner);
 }
 
 :root[data-theme="dark"] .delete-confirm-body .delete-warning,
@@ -2265,7 +2271,7 @@
 
 :root[data-theme="dark"] .delete-confirm-actions,
 [data-theme="dark"] .delete-confirm-actions {
-  background: var(--color-background-light);
+  background: var(--gv-inner);
   border-top-color: var(--color-input-border);
 }
 
@@ -2387,12 +2393,12 @@
     min-width: 0;
     min-height: 48px;
     padding: 0.5rem 1rem;
-    border-radius: 4px;
+    border-radius: var(--gv-r-xs);
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.5;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
@@ -2786,7 +2792,7 @@
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out);
   width: 100%;
 }
 
@@ -3104,7 +3110,7 @@
   padding: 0.85rem 1rem 0.4rem;
   border: 1px solid var(--gv-line);
   border-radius: var(--border-radius);
-  background: var(--gv-panel);
+  background: var(--gv-card-solid);
 }
 
 .nc-col .statuts-section {
@@ -3407,7 +3413,10 @@
   max-width: none;
   padding: 1.3rem 1.4rem;
   border-radius: var(--border-radius);
-  background: var(--gv-paper);
+  background: var(--gv-pop);
+  -webkit-backdrop-filter: var(--gv-pop-blur);
+  backdrop-filter: var(--gv-pop-blur);
+  animation: gv-modal-in 220ms var(--ease-out);
   border: 1px solid var(--gv-line-strong);
   box-shadow: none;
   overflow: visible;
@@ -3477,7 +3486,10 @@
   &__panel {
     border: 1px dashed var(--gv-accent);
     border-radius: var(--border-radius);
-    background: var(--gv-paper);
+    background: var(--gv-pop);
+    -webkit-backdrop-filter: var(--gv-pop-blur);
+    backdrop-filter: var(--gv-pop-blur);
+    animation: gv-modal-in 220ms var(--ease-out);
     box-shadow: none;
   }
 
@@ -3504,7 +3516,10 @@
   border: 1px solid var(--gv-line);
   border-radius: var(--border-radius);
   overflow: hidden;
-  background: var(--gv-panel);
+  background: var(--gv-card);
+  box-shadow: var(--gv-card-shadow);
+  -webkit-backdrop-filter: var(--gv-card-blur);
+  backdrop-filter: var(--gv-card-blur);
 
   &__frame {
     display: block;

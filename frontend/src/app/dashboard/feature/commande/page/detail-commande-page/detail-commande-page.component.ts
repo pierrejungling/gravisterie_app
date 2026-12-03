@@ -58,6 +58,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { DialogueService } from '@shared';
 
 type OngletDetail = 'atelier' | 'infos' | 'prix' | 'client' | 'fichiers';
 const CLE_ONGLET_DETAIL = 'detail-commande-onglet';
@@ -94,6 +95,7 @@ export class DetailCommandePageComponent implements OnInit, OnDestroy, AfterView
   // Mode Modifier : suggestions de fiches existantes pendant la saisie des coordonnées
   private readonly clientApi = inject(ClientApiService);
   private readonly ongletsCommandes = inject(CommandeOngletsService);
+  private readonly dialogue = inject(DialogueService);
   suggestionsEdition: WritableSignal<CorrespondanceClient[]> = signal([]);
   /** Fiche choisie pendant la modification : la commande y sera rattachée à l'enregistrement. */
   clientLieEdition: WritableSignal<FicheClient | null> = signal(null);
@@ -3596,9 +3598,16 @@ export class DetailCommandePageComponent implements OnInit, OnDestroy, AfterView
   }
 
   /** Changement de page dans l'app (garde de route). */
-  peutQuitter(): boolean {
+  peutQuitter(): boolean | Promise<boolean> {
     if (!this.isEditMode() || !this.formGroup || !this.commande() || this.unitesModifiees().length === 0) return true;
-    return window.confirm('Des modifications ne sont pas enregistrées sur cette commande. Quitter sans enregistrer ?');
+    return this.dialogue.confirmer({
+      eyebrow: 'Modifications non enregistrées',
+      titre: 'Quitter sans enregistrer ?',
+      message: 'Des modifications ne sont pas enregistrées sur cette commande.',
+      confirmer: 'Quitter sans enregistrer',
+      annuler: 'Rester sur la commande',
+      danger: true,
+    });
   }
 
   /**

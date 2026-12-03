@@ -94,7 +94,7 @@
   padding: 0 0.7rem;
   border: 1px solid var(--gv-line);
   border-radius: 999px;
-  background: var(--gv-panel);
+  background: var(--gv-card-solid);
   color: var(--color-text);
   font-size: 0.8rem;
   font-weight: 600;
@@ -136,7 +136,7 @@
   padding: 2px;
   border: 1px solid var(--gv-line);
   border-radius: var(--border-radius);
-  background: var(--gv-panel);
+  background: var(--gv-card-solid);
 
   button {
     display: inline-flex;

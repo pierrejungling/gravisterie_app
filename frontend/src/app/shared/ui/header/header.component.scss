@@ -21,9 +21,9 @@ svg {
   gap: 1rem;
   padding: 0 1.5rem;
   padding-top: env(safe-area-inset-top);
-  background: var(--gv-panel-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--gv-bar);
+  backdrop-filter: var(--gv-blur);
+  -webkit-backdrop-filter: var(--gv-blur);
   border-bottom: 1px solid var(--gv-line);
 
   &--shell {
@@ -76,7 +76,7 @@ svg {
     min-width: 12ch;
     padding: 0.15rem 0.45rem;
     border: 1px solid var(--gv-line);
-    border-radius: 4px;
+    border-radius: var(--gv-r-xs);
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-variant-numeric: tabular-nums;
@@ -188,9 +188,9 @@ svg {
   gap: 2px;
   padding: 10px 0 12px;
   padding-left: env(safe-area-inset-left);
-  background: var(--gv-panel-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--gv-bar);
+  backdrop-filter: var(--gv-blur);
+  -webkit-backdrop-filter: var(--gv-blur);
   border-right: 1px solid var(--gv-line);
 
   &__logo {
@@ -310,9 +310,11 @@ svg {
     right: 0;
     bottom: 0;
     padding: 0.5rem 1rem calc(1rem + env(safe-area-inset-bottom));
-    background: var(--gv-panel);
+    background: var(--gv-pop);
+    -webkit-backdrop-filter: var(--gv-pop-blur);
+    backdrop-filter: var(--gv-pop-blur);
     border-top: 1px solid var(--gv-line-strong);
-    animation: gv-sheet-in 0.18s ease-out;
+    animation: gv-sheet-in 0.28s var(--ease-drawer);
   }
 
   &__grip {
@@ -410,7 +412,7 @@ svg {
     display: flex;
     align-items: center;
     justify-content: space-around;
-    background: var(--gv-panel-glass);
+    background: var(--gv-bar);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border-top: 1px solid var(--gv-line);
@@ -624,7 +626,7 @@ svg {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     padding: 0.14rem 0.42rem;
-    border-radius: 3px;
+    border-radius: var(--gv-r-xs);
     background: var(--gv-accent-soft);
     color: var(--gv-ink);
     margin-top: 0.08rem;
@@ -655,10 +657,12 @@ svg {
     top: 96px;
     left: 50%;
     transform: translateX(-50%);
-    background: var(--gv-panel);
+    background: var(--gv-pop);
+    -webkit-backdrop-filter: var(--gv-pop-blur);
+    backdrop-filter: var(--gv-pop-blur);
     border: 1px solid var(--gv-line-strong);
     border-radius: var(--border-radius);
-    box-shadow: var(--gv-glow), 0 20px 40px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--gv-glow), var(--gv-pop-shadow);
     padding: 1rem;
     width: min(94vw, 680px);
     max-height: calc(100dvh - 120px);

@@ -33,7 +33,7 @@ img {
   padding: 0.5rem;
   border: 1px solid var(--gv-line);
   border-radius: var(--border-radius, 10px);
-  background: var(--gv-panel);
+  background: var(--gv-card-solid);
 }
 
 .vignette {
@@ -88,7 +88,7 @@ img {
 
 .tag {
   padding: 0 0.35rem;
-  border-radius: 4px;
+  border-radius: var(--gv-r-xs);
   background: var(--gv-accent-soft);
   color: var(--gv-accent);
   font-family: inherit;

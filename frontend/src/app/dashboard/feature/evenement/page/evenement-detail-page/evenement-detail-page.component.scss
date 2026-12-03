@@ -738,8 +738,12 @@
       margin: 0;
       min-width: 0;
       overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      /* Sur deux lignes plutôt que coupé (« 04 · … » sur téléphone) */
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
     }
 
     .gv-kpi__value {

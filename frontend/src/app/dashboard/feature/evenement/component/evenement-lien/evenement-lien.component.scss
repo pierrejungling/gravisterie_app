@@ -76,7 +76,11 @@
   padding: 0.5rem;
   border: 1px solid var(--gv-line);
   border-radius: var(--border-radius, 8px);
-  background: var(--gv-panel);
+  background: var(--gv-pop);
+  -webkit-backdrop-filter: var(--gv-pop-blur);
+  backdrop-filter: var(--gv-pop-blur);
+  animation: gv-menu-in 150ms var(--ease-out);
+  transform-origin: top center;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 
   &__titre {

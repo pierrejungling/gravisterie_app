@@ -20,8 +20,8 @@ export interface SiteItem {
   parent?: { id: string; nom: string; slug: string } | null;
   donnees: Record<string, any>;
   date_maj: string;
-  date_creation?: string;
-  date_modif?: string;
+  date_creation?: string | null;
+  date_modif?: string | null;
 }
 
 export interface SiteItemPayload {

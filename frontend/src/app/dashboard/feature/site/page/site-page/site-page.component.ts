@@ -120,7 +120,7 @@ export class SitePageComponent implements OnInit {
     const date = (v?: string) => (v ? new Date(v).getTime() : 0);
     switch (this.tri()) {
       case 'modif': return [...liste].sort((a, b) => date(b.date_modif ?? b.date_maj) - date(a.date_modif ?? a.date_maj));
-      case 'ajout': return [...liste].sort((a, b) => date(b.date_creation) - date(a.date_creation) || date(b.date_modif ?? b.date_maj) - date(a.date_modif ?? a.date_maj));
+      case 'ajout': return [...liste].sort((a, b) => date(b.date_creation ?? b.date_maj) - date(a.date_creation ?? a.date_maj) || date(b.date_modif ?? b.date_maj) - date(a.date_modif ?? a.date_maj));
       case 'nom': return [...liste].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
       default: return liste;
     }

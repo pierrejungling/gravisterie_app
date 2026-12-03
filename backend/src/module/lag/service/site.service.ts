@@ -36,6 +36,8 @@ export class SiteService implements OnApplicationBootstrap {
 
     /** Première mise en route : remplit la table avec les fiches du site actuel, puis publie. */
     async onApplicationBootstrap() {
+        // En arrière-plan : dates d'ajout des fiches créées avant la colonne date_creation.
+        void this.completerDates();
         try {
             if ((await this.repo.count()) > 0) return;
             const ids = new Map<string, string>();
@@ -52,6 +54,42 @@ export class SiteService implements OnApplicationBootstrap {
             this.programmerPublication();
         } catch (e) {
             this.logger.error(`Import initial du site impossible : ${(e as Error).message}`);
+        }
+    }
+
+    /**
+     * Fiches sans date d'ajout connue : pas de date, ou une date partagée par beaucoup de fiches
+     * (valeur par défaut posée en masse à la création de la colonne). On prend la date d'envoi
+     * de leur première photo sur R2, sinon leur dernière mise à jour. Ne touche pas date_maj.
+     */
+    private async completerDates() {
+        try {
+            const items = await this.repo.find({ select: ['id', 'images', 'date_maj', 'date_creation', 'date_modif'] });
+            const cle = (d: Date | null) => (d ? new Date(d).toISOString() : '');
+            const nb = (champ: 'date_creation' | 'date_modif') => {
+                const m = new Map<string, number>();
+                for (const i of items) m.set(cle(i[champ]), (m.get(cle(i[champ])) ?? 0) + 1);
+                return m;
+            };
+            const nbCreation = nb('date_creation');
+            const nbModif = nb('date_modif');
+            const inconnue = (d: Date | null, m: Map<string, number>) => !d || (m.get(cle(d)) ?? 0) >= 10;
+            const aFaire = items.filter((i) => inconnue(i.date_creation, nbCreation) || inconnue(i.date_modif, nbModif));
+            if (!aFaire.length) return;
+            const r2 = this.r2.estConfigure();
+            for (let n = 0; n < aFaire.length; n += 8) {
+                await Promise.all(aFaire.slice(n, n + 8).map(async (i) => {
+                    const envois = r2 ? (await Promise.all((i.images ?? []).slice(0, 3).map((k) => this.r2.dateEnvoi(k)))).filter((d): d is Date => !!d) : [];
+                    const ajout = envois.length ? new Date(Math.min(...envois.map((d) => d.getTime()))) : new Date(i.date_maj);
+                    const maj: Partial<SiteItem> = {};
+                    if (inconnue(i.date_creation, nbCreation)) maj.date_creation = ajout;
+                    if (inconnue(i.date_modif, nbModif)) maj.date_modif = envois.length ? new Date(Math.max(...envois.map((d) => d.getTime()))) : ajout;
+                    await this.repo.update(i.id, maj);
+                }));
+            }
+            this.logger.log(`Site vitrine : dates d'ajout retrouvées pour ${aFaire.length} fiches`);
+        } catch (e) {
+            this.logger.warn(`Dates d'ajout non retrouvées : ${(e as Error).message}`);
         }
     }
 

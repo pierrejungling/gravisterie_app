@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, DeleteObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
 
 /**
  * Bucket R2 public du site vitrine (images et fichiers de données).
@@ -52,6 +52,16 @@ export class SiteR2Service {
 
     async delete(key: string): Promise<void> {
         await this.getClient().send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
+    }
+
+    /** Date d'envoi d'un fichier sur R2 (null s'il n'existe pas ou si R2 est injoignable). */
+    async dateEnvoi(key: string): Promise<Date | null> {
+        try {
+            const r = await this.getClient().send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }));
+            return r.LastModified ?? null;
+        } catch {
+            return null;
+        }
     }
 
     /** Adresse publique complète d'une clé. */

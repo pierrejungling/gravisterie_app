@@ -55,11 +55,14 @@ export class SiteItem {
     @Column({ type: 'timestamptz', default: () => 'now()' })
     date_maj: Date;
 
-    /** Date d'ajout de la fiche (tri « dernier ajout »). Les fiches existantes prennent la date de la mise à jour du schéma. */
-    @Column({ type: 'timestamptz', default: () => 'now()' })
-    date_creation: Date;
+    /**
+     * Date d'ajout de la fiche (tri « dernier ajout »). Pour les fiches d'avant cette colonne,
+     * elle est retrouvée au démarrage d'après la date d'envoi de leurs photos sur R2.
+     */
+    @Column({ type: 'timestamptz', nullable: true })
+    date_creation: Date | null;
 
     /** Dernière modification du contenu (nom, textes, photos…), sans compter les changements d'ordre. */
-    @Column({ type: 'timestamptz', default: () => 'now()' })
-    date_modif: Date;
+    @Column({ type: 'timestamptz', nullable: true })
+    date_modif: Date | null;
 }

@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { SiteType } from '../model/site.interface';
 
 export type SiteTri = 'site' | 'modif' | 'ajout' | 'nom';
+/** Fiches affichées selon leur présence sur le site. */
+export type SiteStatut = 'tous' | 'hors' | 'masques' | 'a_valider' | 'en_ligne';
 
 /** Ce que l'on retrouve en revenant sur la liste du site : onglet, recherche, filtre, tri et position. */
 export interface SiteListeEtat {
@@ -10,7 +12,7 @@ export interface SiteListeEtat {
   recherche: string;
   tri: SiteTri;
   afficherModeles: boolean;
-  aValider: boolean;
+  statut: SiteStatut;
   scroll: number;
 }
 
@@ -35,7 +37,7 @@ export class SiteListeEtatService {
   }
 
   private lire(): SiteListeEtat {
-    const defaut: SiteListeEtat = { vue: 'produit', categorie: 'toutes', recherche: '', tri: 'site', afficherModeles: false, aValider: false, scroll: 0 };
+    const defaut: SiteListeEtat = { vue: 'produit', categorie: 'toutes', recherche: '', tri: 'site', afficherModeles: false, statut: 'tous', scroll: 0 };
     try {
       return { ...defaut, ...JSON.parse(sessionStorage.getItem(CLE) || '{}') };
     } catch {

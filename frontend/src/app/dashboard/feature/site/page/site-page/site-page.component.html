@@ -38,16 +38,24 @@
         <input class="gv-input" type="search" placeholder="Rechercher un produit ou un projet…" aria-label="Rechercher un produit ou un projet" [ngModel]="recherche()" (ngModelChange)="recherche.set($event)" />
       </div>
       <label class="sp-tri">
+        <span>Statut</span>
+        <select class="gv-input" [ngModel]="statut()" (ngModelChange)="choisirStatut($event)" aria-label="Filtrer par statut">
+          @for (t of statutsDisponibles; track t.valeur) { <option [ngValue]="t.valeur">{{ t.label }}</option> }
+        </select>
+      </label>
+      <label class="sp-tri">
         <span>Trier</span>
         <select class="gv-input" [ngModel]="tri()" (ngModelChange)="choisirTri($event)" aria-label="Trier les fiches">
           @for (t of trisDisponibles; track t.valeur) { <option [ngValue]="t.valeur">{{ t.label }}</option> }
         </select>
       </label>
     </div>
-    @if (enRecherche()) {
+    @if (melange()) {
       <div class="sp-resume-recherche">
-        {{ nbProduitsVisibles() }} produit{{ nbProduitsVisibles() > 1 ? 's' : '' }} et {{ nbProjetsVisibles() }} projet{{ nbProjetsVisibles() > 1 ? 's' : '' }} trouvés
-        <button type="button" class="sp-lien" (click)="recherche.set('')">Effacer la recherche</button>
+        {{ nbProduitsVisibles() }} produit{{ nbProduitsVisibles() > 1 ? 's' : '' }} et {{ nbProjetsVisibles() }} projet{{ nbProjetsVisibles() > 1 ? 's' : '' }}
+        @if (enRecherche()) { trouvés } @else { · {{ libelleStatut() }} }
+        @if (enRecherche()) { <button type="button" class="sp-lien" (click)="recherche.set('')">Effacer la recherche</button> }
+        @if (statut() !== 'tous') { <button type="button" class="sp-lien" (click)="choisirStatut('tous')">Toutes les fiches</button> }
       </div>
     }
     <div class="sp-cats">

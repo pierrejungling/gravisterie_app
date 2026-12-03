@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HeaderComponent, normalizeSearchText, scoreFlexibleSearch } from '@shared';
-import { SiteListeEtatService, SiteTri } from '../../service/site-liste-etat.service';
+import { SiteListeEtatService, SiteStatut, SiteTri } from '../../service/site-liste-etat.service';
 import { SiteStatutComponent } from '../../component/site-statut/site-statut.component';
 import { SiteApiService } from '../../service/site-api.service';
 import { CATEGORIES_SITE, SiteItem, SiteType } from '../../model/site.interface';
@@ -29,8 +29,28 @@ export class SitePageComponent implements OnInit {
   readonly recherche = signal(this.etatInitial.recherche);
   /** Ordre de la liste : celui du site (par défaut), dernière modification, dernier ajout ou nom. */
   readonly tri = signal<SiteTri>(this.etatInitial.tri);
-  /** N'afficher que les brouillons à valider (fiches créées par Claude). */
-  readonly filtreAValider = signal(this.etatInitial.aValider);
+  /** Filtre de statut : toutes, hors du site (masquées + à valider), masquées, à valider, en ligne. */
+  readonly statut = signal<SiteStatut>(this.etatInitial.statut ?? 'tous');
+  readonly statutsDisponibles: { valeur: SiteStatut; label: string }[] = [
+    { valeur: 'tous', label: 'Toutes les fiches' },
+    { valeur: 'hors', label: 'Hors du site (masquées + à valider)' },
+    { valeur: 'masques', label: 'Masquées' },
+    { valeur: 'a_valider', label: 'À valider' },
+    { valeur: 'en_ligne', label: 'En ligne' },
+  ];
+  /** Raccourci du bandeau : n'afficher que les brouillons à valider. */
+  readonly filtreAValider = computed(() => this.statut() === 'a_valider');
+
+  /** La fiche passe-t-elle le filtre de statut ? */
+  private passeStatut(i: SiteItem): boolean {
+    switch (this.statut()) {
+      case 'hors': return !i.visible || !!i.a_valider;
+      case 'masques': return !i.visible;
+      case 'a_valider': return !!i.a_valider;
+      case 'en_ligne': return i.visible && !i.a_valider;
+      default: return true;
+    }
+  }
   readonly selection = signal<Set<string>>(new Set());
   readonly publication = signal<string>('');
 
@@ -48,7 +68,7 @@ export class SitePageComponent implements OnInit {
   /** Une recherche couvre produits et projets à la fois, comme sur gravisterie.be. */
   readonly enRecherche = computed(() => !!this.recherche().trim());
   /** Liste « mélangée » (les deux types) : recherche ou brouillons à valider. */
-  readonly melange = computed(() => this.enRecherche() || this.filtreAValider());
+  readonly melange = computed(() => this.enRecherche() || this.statut() !== 'tous');
   /** L'ordre du site (pages, glisser-déposer) n'a de sens que sans recherche ni autre tri. */
   readonly ordreSite = computed(() => this.tri() === 'site' && !this.melange());
   readonly nbAValider = computed(() => this.items().filter((i) => i.a_valider).length);
@@ -60,7 +80,7 @@ export class SitePageComponent implements OnInit {
     const type = this.vue();
     const melange = this.melange();
     const parOrdre = (a: SiteItem, b: SiteItem) => (a.type === b.type ? 0 : a.type === 'produit' ? -1 : 1) || a.ordre - b.ordre || a.nom.localeCompare(b.nom);
-    const tous = this.items().filter((i) => (melange || i.type === type) && (!this.filtreAValider() || i.a_valider));
+    const tous = this.items().filter((i) => (melange || i.type === type) && this.passeStatut(i));
     const enfants = new Map<string, SiteItem[]>();
     for (const e of tous.filter((i) => i.parent_id)) enfants.set(e.parent_id!, [...(enfants.get(e.parent_id!) ?? []), e]);
     const sequence: SiteItem[] = [];
@@ -172,7 +192,7 @@ export class SitePageComponent implements OnInit {
         recherche: this.recherche(),
         tri: this.tri(),
         afficherModeles: this.afficherModeles(),
-        aValider: this.filtreAValider(),
+        statut: this.statut(),
       });
     });
     // Position dans la liste : mémorisée pendant le défilement (au départ de la page, le routeur a déjà remis en haut).
@@ -224,8 +244,18 @@ export class SitePageComponent implements OnInit {
     this.tri.set(tri);
   }
 
+  libelleStatut(): string {
+    return this.statutsDisponibles.find((t) => t.valeur === this.statut())?.label.toLowerCase() ?? '';
+  }
+
+  choisirStatut(statut: SiteStatut): void {
+    this.statut.set(statut);
+    this.categorie.set('toutes');
+    this.selection.set(new Set());
+  }
+
   basculerAValider(): void {
-    this.filtreAValider.set(!this.filtreAValider());
+    this.statut.set(this.filtreAValider() ? 'tous' : 'a_valider');
     this.categorie.set('toutes');
     this.selection.set(new Set());
   }
@@ -254,7 +284,7 @@ export class SitePageComponent implements OnInit {
 
   changerVue(v: SiteType): void {
     this.vue.set(v);
-    this.filtreAValider.set(false);
+    this.statut.set('tous');
     this.categorie.set('toutes');
     this.selection.set(new Set());
   }

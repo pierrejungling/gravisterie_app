@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, HostListener, inject, signal, computed, effect, untracked, WritableSignal, ViewChild, ElementRef, ChangeDetectorRef, NgZone, DestroyRef } from '@angular/core';
+import { correspondRecherche } from '@shared';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { concatMap, from, last } from 'rxjs';
@@ -222,7 +223,7 @@ export class CommandesEnCoursPageComponent implements OnInit, OnDestroy {
   /** Colonnes et cartes prêtes à afficher, filtres appliqués. */
   readonly colonnesVue = computed<ColonneVue[]>(() => {
     const ouvertes = this.enCours();
-    const texte = this.normaliser(this.filtre().trim());
+    const texte = this.filtre().trim();
     const attend = this.filtreAttend();
     const urgent = this.filtreUrgent();
     const final = this.filtreFinal();
@@ -240,7 +241,7 @@ export class CommandesEnCoursPageComponent implements OnInit, OnDestroy {
         .filter((c) => !attend || c.attente_reponse === false)
         .filter((c) => !urgent || this.getDeadlineStatus(c) !== null)
         .filter((c) => def.cle !== 'cloture' || !final || !!c.statuts_actifs?.includes(final))
-        .filter((c) => !texte || this.texteRecherche(c).includes(texte))
+        .filter((c) => !texte || correspondRecherche(this.texteRecherche(c), texte))
         .map((c) => this.versCarte(c, def.statut, def.final));
       return { ...def, total: brutes.length, cartes };
     });
@@ -248,14 +249,9 @@ export class CommandesEnCoursPageComponent implements OnInit, OnDestroy {
 
   readonly nbAffichees = computed(() => this.colonnesVue().reduce((n, col) => n + col.cartes.length, 0));
 
-  private normaliser(s: string): string {
-    return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  }
 
   private texteRecherche(c: Commande): string {
-    return this.normaliser(
-      [this.getProduitAffiche(c), c.client?.nom, c.client?.prénom, c.client?.['société']].filter(Boolean).join(' '),
-    );
+    return [this.getProduitAffiche(c), c.description, c.client?.nom, c.client?.prénom, c.client?.['société']].filter(Boolean).join(' ');
   }
 
   private estSiteNew(c: Commande): boolean {

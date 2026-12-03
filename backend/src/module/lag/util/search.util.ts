@@ -1,9 +1,19 @@
+/**
+ * Recherche tolérante, partagée par toute l'app (copie identique côté front :
+ * frontend/src/app/shared/core/util/recherche.util.ts).
+ * Ignore la casse, les accents, la ponctuation et les tirets ; accepte les pluriels,
+ * les mots collés ou séparés (« serre-livre », « serre livre », « serrelivre », « serres livres »)
+ * et les petites fautes de frappe.
+ */
 export function normalizeSearchText(value: string): string {
-    return value
+    return (value || '')
         .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[̀-ͯ]/g, '')
         .toLowerCase()
+        .replace(/œ/g, 'oe')
+        .replace(/æ/g, 'ae')
         .replace(/[^a-z0-9@.+]+/g, ' ')
+        .replace(/(^|\s)[.+]+|[.+]+(?=\s|$)/g, ' ')
         .trim()
         .replace(/\s+/g, ' ');
 }
@@ -36,6 +46,20 @@ export function getFrenchWordVariants(word: string): string[] {
     return [...variants];
 }
 
+/** Forme courte d'un mot (sans marque du pluriel), pour comparer « serres » et « serre ». */
+function stem(word: string): string {
+    if (word.length <= 3) return word;
+    if (word.endsWith('eaux') && word.length > 5) return word.slice(0, -1);
+    if (word.endsWith('aux') && word.length > 4) return word.slice(0, -3) + 'al';
+    if ((word.endsWith('s') || word.endsWith('x')) && !word.endsWith('ss')) return word.slice(0, -1);
+    return word;
+}
+
+/** Texte sans espaces, chaque mot ramené au singulier : « Serres-livres » → « serrelivre ». */
+function compactStem(normalized: string): string {
+    return normalized.split(' ').filter(Boolean).map(stem).join('');
+}
+
 export function levenshteinDistance(a: string, b: string): number {
     if (a === b) {
         return 0;
@@ -47,22 +71,17 @@ export function levenshteinDistance(a: string, b: string): number {
         return a.length;
     }
 
-    const matrix: number[][] = Array.from({ length: a.length + 1 }, (_, i) =>
-        Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
-    );
-
+    let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
     for (let i = 1; i <= a.length; i++) {
+        const current = [i];
         for (let j = 1; j <= b.length; j++) {
             const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-            matrix[i][j] = Math.min(
-                matrix[i - 1][j] + 1,
-                matrix[i][j - 1] + 1,
-                matrix[i - 1][j - 1] + cost,
-            );
+            current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + cost);
         }
+        previous = current;
     }
 
-    return matrix[a.length][b.length];
+    return previous[b.length];
 }
 
 function maxAllowedDistance(wordLength: number): number {
@@ -82,12 +101,21 @@ function tokenMatchesHaystack(
     queryToken: string,
     haystackTokens: string[],
     fullHaystack: string,
+    compactHaystack: string,
 ): { match: boolean; score: number } {
     const queryVariants = getFrenchWordVariants(queryToken);
 
     for (const variant of queryVariants) {
         if (fullHaystack.includes(variant)) {
             return { match: true, score: variant === queryToken ? 40 : 30 };
+        }
+    }
+
+    // Mot tapé collé alors qu'il est en deux morceaux (« serrelivre » pour « serre-livre »).
+    if (queryToken.length >= 4) {
+        const stemmed = stem(queryToken);
+        if (compactHaystack.includes(stemmed)) {
+            return { match: true, score: 30 };
         }
     }
 
@@ -106,12 +134,15 @@ function tokenMatchesHaystack(
                 }
             }
 
+            // Petite faute de frappe : la première lettre est presque toujours juste (évite « serres » → « verres »).
             const maxDistance = maxAllowedDistance(Math.min(variant.length, hayToken.length));
-            if (maxDistance > 0 && levenshteinDistance(variant, hayToken) <= maxDistance) {
+            if (maxDistance > 0 && variant[0] === hayToken[0] && Math.abs(variant.length - hayToken.length) <= maxDistance
+                && levenshteinDistance(variant, hayToken) <= maxDistance) {
                 bestScore = Math.max(bestScore, 20);
             }
 
-            if (hayToken.startsWith(variant) || variant.startsWith(hayToken)) {
+            // Début de mot (frappe en cours) : « grav » trouve « gravure ».
+            if (variant.length >= 3 && hayToken.startsWith(variant)) {
                 bestScore = Math.max(bestScore, 25);
             }
         }
@@ -128,16 +159,23 @@ export function scoreFlexibleSearch(haystack: string, query: string): number {
         return 0;
     }
 
+    if (normalizedHaystack.includes(normalizedQuery)) {
+        // Bonus quand la recherche correspond au début du texte (souvent le nom).
+        return 100 + normalizedQuery.length + (normalizedHaystack.startsWith(normalizedQuery) ? 20 : 0);
+    }
+
+    const compactHaystack = compactStem(normalizedHaystack);
+    const compactQuery = compactStem(normalizedQuery);
+    if (compactQuery.length >= 4 && compactHaystack.includes(compactQuery)) {
+        return 90 + compactQuery.length;
+    }
+
     const queryTokens = normalizedQuery.split(' ').filter((token) => token.length > 0);
     const haystackTokens = normalizedHaystack.split(' ').filter((token) => token.length > 0);
 
-    if (normalizedHaystack.includes(normalizedQuery)) {
-        return 100 + normalizedQuery.length;
-    }
-
     let totalScore = 0;
     for (const token of queryTokens) {
-        const result = tokenMatchesHaystack(token, haystackTokens, normalizedHaystack);
+        const result = tokenMatchesHaystack(token, haystackTokens, normalizedHaystack, compactHaystack);
         if (!result.match) {
             return 0;
         }

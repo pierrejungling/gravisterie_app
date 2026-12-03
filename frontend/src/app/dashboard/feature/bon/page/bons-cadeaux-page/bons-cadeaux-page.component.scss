@@ -463,3 +463,17 @@
 .bc-lignes {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* Bon ouvert depuis la recherche globale : bref halo pour le repérer */
+.bc-ligne.is-evidence {
+  animation: bc-evidence 2.2s ease-out;
+}
+
+@keyframes bc-evidence {
+  0%, 35% { box-shadow: 0 0 0 2px var(--gv-accent); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-ligne.is-evidence { animation: none; outline: 2px solid var(--gv-accent); }
+}

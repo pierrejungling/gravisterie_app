@@ -10,3 +10,4 @@ export * from './evenement.service';
 export * from './reseaux.service';
 export * from './site_r2.service';
 export * from './site.service';
+export * from './recherche.service';

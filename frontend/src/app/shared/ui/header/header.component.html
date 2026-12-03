@@ -25,10 +25,10 @@
       *ngIf="showSearchBar()"
       class="gv-top__search"
       type="button"
-      title="Rechercher une commande (Ctrl+K)"
+      title="Rechercher partout (Ctrl+K)"
       (click)="toggleSearch()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <span class="gv-top__search-label">Commande, client, produit…</span>
+      <span class="gv-top__search-label">Rechercher partout…</span>
       <span class="gv-top__kbd">{{ shortcutLabel }}</span>
     </button>
 
@@ -126,12 +126,12 @@
   </div>
 </div>
 
-<!-- Recherche (Ctrl+K) -->
+<!-- Recherche globale (Ctrl+K) -->
 <div class="header__search-overlay" *ngIf="searchOpen()">
   <div class="header__search-backdrop" (click)="toggleSearch()"></div>
-  <div class="header__search-modal" role="dialog" aria-modal="true" aria-label="Recherche de commande">
+  <div class="header__search-modal" role="dialog" aria-modal="true" aria-label="Recherche dans toute l'app">
     <div class="header__search-modal-header">
-      <span class="header__search-modal-title">Rechercher une commande</span>
+      <span class="header__search-modal-title">Rechercher partout</span>
       <button class="header__search-close" type="button" (click)="toggleSearch()" aria-label="Fermer">
         ✕
       </button>
@@ -141,38 +141,72 @@
         #searchInput
         type="search"
         class="header__search-field"
-        placeholder="Rechercher une commande..."
+        placeholder="Commande, client, produit, projet, événement, bon…"
         [value]="searchQuery()"
         (input)="onSearchInput($event)"
         (focus)="onSearchFocus()"
         (blur)="onSearchBlur()"
         (keydown.enter)="onSearchEnter($event)"
+        (keydown.arrowdown)="onSearchArrow($event, 1)"
+        (keydown.arrowup)="onSearchArrow($event, -1)"
         (keydown.escape)="toggleSearch()"
-        aria-label="Rechercher une commande">
+        autocomplete="off"
+        aria-label="Rechercher dans toute l'app">
     </div>
+
+    <div class="header__search-outils" *ngIf="searchResults().length > 0">
+      <div class="header__search-familles" role="tablist" aria-label="Filtrer par type">
+        <button type="button" class="header__search-chip" [class.is-on]="searchFamille() === 'tout'" (mousedown)="$event.preventDefault()" (click)="choisirFamille('tout')">
+          Tout <b>{{ searchResults().length }}</b>
+        </button>
+        <ng-container *ngFor="let f of familles">
+          <button
+            type="button"
+            class="header__search-chip"
+            *ngIf="searchCompteurs().get(f.type) || searchFamille() === f.type"
+            [ngClass]="'chip--' + f.type"
+            [class.is-on]="searchFamille() === f.type"
+            (mousedown)="$event.preventDefault()"
+            (click)="choisirFamille(f.type)">
+            {{ f.label }} <b>{{ searchCompteurs().get(f.type) || 0 }}</b>
+          </button>
+        </ng-container>
+      </div>
+      <div class="header__search-tri" role="group" aria-label="Trier">
+        <button type="button" [class.is-on]="searchTri() === 'pertinence'" (mousedown)="$event.preventDefault()" (click)="choisirTri('pertinence')">Pertinence</button>
+        <button type="button" [class.is-on]="searchTri() === 'recent'" (mousedown)="$event.preventDefault()" (click)="choisirTri('recent')">Plus récent</button>
+      </div>
+    </div>
+
     <div class="header__search-results" *ngIf="showSearchResults()">
-      <div class="header__search-status" *ngIf="searchLoading()">Recherche en cours...</div>
+      <div class="header__search-status" *ngIf="searchLoading() && searchResults().length === 0">Recherche en cours...</div>
       <div class="header__search-status" *ngIf="!searchLoading() && searchQuery().trim().length < 2">
         Tapez au moins 2 caractères
       </div>
-      <button
-        type="button"
-        class="header__search-item"
-        *ngFor="let commande of searchResults()"
-        (mousedown)="onSelectCommande(commande)">
-        <div class="header__search-item-head">
-          <div class="header__search-item-title">{{ getCommandeTitle(commande) }}</div>
-          <span class="header__search-status-pill" [ngClass]="getCommandeStatusClass(commande)">
-            {{ getCommandeStatusLabel(commande) }}
+      <ng-container *ngFor="let g of searchGroupes()">
+        <div class="header__search-groupe">{{ g.label }}</div>
+        <button
+          type="button"
+          class="header__search-item"
+          *ngFor="let r of g.resultats"
+          [class.is-actif]="searchAplatis()[searchActif()] === r"
+          (mouseenter)="searchActif.set(searchAplatis().indexOf(r))"
+          (mousedown)="onSelectResultat(r)">
+          <span class="header__search-vignette" *ngIf="r.image"><img [src]="r.image" alt="" loading="lazy"></span>
+          <span class="header__search-item-corps">
+            <span class="header__search-item-head">
+              <span class="header__search-type" [ngClass]="'type--' + r.type">{{ libelleType(r.type) }}</span>
+              <span class="header__search-item-title">{{ r.titre }}</span>
+              <span class="header__search-status-pill" *ngIf="r.etat" [ngClass]="'ton--' + r.ton">{{ r.etat }}</span>
+            </span>
+            <span class="header__search-item-meta">
+              {{ r.detail }}<ng-container *ngIf="r.detail && dateResultat(r)"> • </ng-container>{{ dateResultat(r) }}
+            </span>
           </span>
-        </div>
-        <div class="header__search-item-meta">
-          {{ getCommandeClientLabel(commande) }} • {{ getCommandeDateLabel(commande) }}
-          <span *ngIf="getCommandePriceLabel(commande)"> • {{ getCommandePriceLabel(commande) }}</span>
-        </div>
-      </button>
-      <div class="header__search-status" *ngIf="!searchLoading() && searchQuery().trim().length >= 2 && searchResults().length === 0">
-        Aucune commande trouvée
+        </button>
+      </ng-container>
+      <div class="header__search-status" *ngIf="!searchLoading() && searchQuery().trim().length >= 2 && searchGroupes().length === 0">
+        Aucun résultat{{ searchFamille() !== 'tout' && searchResults().length ? ' dans ce type' : '' }}
       </div>
     </div>
   </div>

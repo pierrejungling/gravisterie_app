@@ -40,6 +40,11 @@ export class SiteItemPayload {
     @IsInt()
     ordre?: number;
 
+    @ApiProperty({ required: false, description: 'Brouillon à valider : la fiche reste hors du site tant que ce champ vaut true (fiches créées par Claude)' })
+    @IsOptional()
+    @IsBoolean()
+    a_valider?: boolean;
+
     @ApiProperty({ required: false, description: "Version (date_maj) de la fiche que l'utilisateur a modifiée : refusé si elle a changé depuis" })
     @IsOptional()
     @IsString()

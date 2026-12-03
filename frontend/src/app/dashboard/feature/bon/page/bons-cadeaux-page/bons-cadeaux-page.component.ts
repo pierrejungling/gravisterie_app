@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal, WritableSignal, DestroyRef } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, WritableSignal, DestroyRef, effect } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -33,6 +34,11 @@ export class BonsCadeauxPageComponent implements OnInit {
   private readonly bonService: BonService = inject(BonService);
   private readonly realtime = inject(RealtimeService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  /** Bon demandé par la recherche globale (?bon=id) : ouvert dès que la liste est chargée. */
+  private readonly bonDemande = signal<string | null>(null);
+  readonly bonEnEvidence = signal<string | null>(null);
 
   form!: FormGroup;
   isCreating: WritableSignal<boolean> = signal(false);
@@ -83,6 +89,24 @@ export class BonsCadeauxPageComponent implements OnInit {
     { value: '1Y', label: '1 an' },
     { value: 'LIFE', label: 'À vie' },
   ];
+
+  constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((p) => this.bonDemande.set(p.get('bon')));
+    effect(() => {
+      const id = this.bonDemande();
+      const bon = id ? this.bonService.bons().find((b: Bon) => b.id_bon === id) : null;
+      if (!bon) return;
+      queueMicrotask(() => {
+        this.bonDemande.set(null);
+        this.onglet.set(bon.utilise ? 'termines' : this.bonsExpires().includes(bon) ? 'expires' : 'actifs');
+        this.openEditForm(bon);
+        this.bonEnEvidence.set(bon.id_bon);
+        this.router.navigate([], { queryParams: { bon: null }, queryParamsHandling: 'merge', replaceUrl: true });
+        setTimeout(() => document.getElementById('bon-' + bon.id_bon)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+        setTimeout(() => this.bonEnEvidence.set(null), 2400);
+      });
+    });
+  }
 
   ngOnInit(): void {
     this.bonService.loadBons();

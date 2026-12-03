@@ -1,4 +1,5 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { correspondRecherche } from '@shared';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -170,13 +171,12 @@ export class EvenementDetailPageComponent implements OnInit {
   readonly resultatsCommandes = computed(() => {
     const list = this.toutesCommandes() ?? [];
     const liees = new Set((this.evenement()?.commandes ?? []).map((c) => c.id_commande));
-    const termes = this.normaliser(this.rechercheCommande()).split(/\s+/).filter(Boolean);
+    const recherche = this.rechercheCommande().trim();
     return list
       .filter((c) => !liees.has(c.id_commande))
       .filter((c) => {
-        if (termes.length === 0) return true;
-        const texte = this.normaliser([c.produit, c.client?.nom, c.client?.prénom, c.client?.société].join(' '));
-        return termes.every((t) => texte.includes(t));
+        if (!recherche) return true;
+        return correspondRecherche([c.produit, c.client?.nom, c.client?.prénom, c.client?.société].join(' '), recherche);
       })
       .slice(0, 8);
   });
@@ -599,10 +599,6 @@ export class EvenementDetailPageComponent implements OnInit {
 
   telUrl(tel: string): string {
     return 'tel:' + tel.replace(/[^\d+]/g, '');
-  }
-
-  private normaliser(v: string): string {
-    return (v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   }
 
   private formVide(): FormEvenement {

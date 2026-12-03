@@ -63,13 +63,15 @@ export class SiteService implements OnApplicationBootstrap {
     }
 
     /** Chiffres pour le tableau de bord. */
-    async resume(): Promise<{ produits: number; projets: number; masques: number; sansPhoto: number }> {
-        const items = (await this.repo.find({ select: ['id', 'type', 'visible', 'images', 'parent_id'] })).filter((i) => !i.parent_id);
+    async resume(): Promise<{ produits: number; projets: number; masques: number; sansPhoto: number; aValider: number }> {
+        const tous = await this.repo.find({ select: ['id', 'type', 'visible', 'images', 'parent_id', 'a_valider'] });
+        const items = tous.filter((i) => !i.parent_id);
         return {
             produits: items.filter((i) => i.type === 'produit').length,
             projets: items.filter((i) => i.type === 'projet').length,
             masques: items.filter((i) => !i.visible).length,
             sansPhoto: items.filter((i) => !(i.images ?? []).length).length,
+            aValider: tous.filter((i) => i.a_valider).length,
         };
     }
 
@@ -125,11 +127,14 @@ export class SiteService implements OnApplicationBootstrap {
             nom: p.nom.trim(),
             categories: p.categories ?? [],
             visible: p.visible ?? true,
+            a_valider: p.a_valider ?? false,
             ordre: p.ordre ?? (dernier?.max ?? 0) + 1,
             images: [],
             donnees: p.donnees ?? {},
             date_maj: new Date(),
         });
+        item.date_creation = item.date_maj;
+        item.date_modif = item.date_maj;
         const sauve = await this.repo.save(item);
         this.programmerPublication();
         return this.avecUrls(sauve);
@@ -151,9 +156,11 @@ export class SiteService implements OnApplicationBootstrap {
         }
         if (p.categories !== undefined) item.categories = p.categories;
         if (p.visible !== undefined) item.visible = p.visible;
+        if (p.a_valider !== undefined) item.a_valider = p.a_valider;
         if (p.ordre !== undefined) item.ordre = p.ordre;
         if (p.donnees !== undefined) item.donnees = p.donnees;
         item.date_maj = new Date();
+        item.date_modif = item.date_maj;
         const sauve = await this.repo.save(item);
         this.programmerPublication();
         return this.avecUrls(sauve);
@@ -189,6 +196,7 @@ export class SiteService implements OnApplicationBootstrap {
         }
         item.images = [...(item.images ?? []), ...ajoutees];
         item.date_maj = new Date();
+        item.date_modif = item.date_maj;
         const sauve = await this.repo.save(item);
         this.programmerPublication();
         return this.avecUrls(sauve);
@@ -201,6 +209,7 @@ export class SiteService implements OnApplicationBootstrap {
         const retirees = (item.images ?? []).filter((k) => !images.includes(k));
         item.images = images.filter((k) => (item.images ?? []).includes(k));
         item.date_maj = new Date();
+        item.date_modif = item.date_maj;
         const sauve = await this.repo.save(item);
         for (const cle of retirees) await this.supprimerImageSiOrpheline(cle);
         this.programmerPublication();
@@ -242,6 +251,48 @@ export class SiteService implements OnApplicationBootstrap {
     private avecUrls(i: SiteItem) {
         const base = this.r2.publicUrl;
         return Object.assign(i, { imagesUrl: (i.images ?? []).map((k) => `${base}/${k}`) });
+    }
+
+    // ---------- Aperçu dans l'app ----------
+
+    private pagesSite = new Map<string, { html: string; t: number }>();
+
+    /** Page du site vitrine (gardée 10 minutes). */
+    private async pageSite(nom: string): Promise<string> {
+        const c = this.pagesSite.get(nom);
+        if (c && Date.now() - c.t < 10 * 60 * 1000) return c.html;
+        const r = await fetch(`https://www.gravisterie.be/${nom}`);
+        if (!r.ok) throw new BadRequestException(`Page ${nom} du site indisponible (${r.status})`);
+        const html = await r.text();
+        this.pagesSite.set(nom, { html, t: Date.now() });
+        return html;
+    }
+
+    /**
+     * Page de la boutique ou des projets avec les données de l'app (fiche incluse même si elle est
+     * masquée ou à valider) : affichée dans un cadre isolé de l'app, sans rien publier.
+     */
+    async apercu(id: string, seule: boolean, theme: 'light' | 'dark'): Promise<{ html: string; page: string }> {
+        const item = await this.repo.findOne({ where: { id } });
+        if (!item) throw new NotFoundException('Élément introuvable');
+        // Un modèle s'affiche dans sa collection.
+        const cible = item.parent_id ? (await this.repo.findOne({ where: { id: item.parent_id } })) ?? item : item;
+        const page = cible.type === 'produit' ? 'boutique.html' : 'projets.html';
+        const [produits, projets, brut] = await Promise.all([
+            this.construire('produit', cible.type === 'produit' ? { id: cible.id, seule } : undefined),
+            this.construire('projet', cible.type === 'projet' ? { id: cible.id, seule } : undefined),
+            this.pageSite(page),
+        ]);
+        const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
+        // Le cadre est isolé (pas de stockage ni de cookies) : on fournit un stockage en mémoire avec le thème de l'app.
+        const cale = `<script>(function(){var m={theme:${json(theme)}};var s={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null},get length(){return Object.keys(m).length}};try{window.localStorage.getItem('x')}catch(e){try{Object.defineProperty(window,'localStorage',{value:s,configurable:true});Object.defineProperty(window,'sessionStorage',{value:s,configurable:true})}catch(_){}}try{document.cookie}catch(e){try{Object.defineProperty(document,'cookie',{get:function(){return''},set:function(){},configurable:true})}catch(_){}}document.documentElement.setAttribute('data-theme',${json(theme)});})();</script>`;
+        const html = brut
+            .replace(/<head([^>]*)>/i, (_m, attrs) => `<head${attrs}><base href="https://www.gravisterie.be/" target="_blank">${cale}`)
+            .replace(/<script[^>]*src="[^"]*products-data\.js"[^>]*><\/script>/i, () => `<script>window.PRODUCTS_DATA = ${json(produits)};</script>`)
+            .replace(/<script[^>]*src="[^"]*projects-data\.js"[^>]*><\/script>/i, () => `<script>window.PROJECTS_DATA = ${json(projets)};</script>`);
+        // Fait défiler jusqu'à la carte de la fiche et la souligne (si elle est sur la première page).
+        const reperer = `<script>window.addEventListener('load',function(){setTimeout(function(){var s=${json(cible.slug)};var c=document.querySelector('[data-product-id="'+s+'"],[data-project-id="'+s+'"]');if(!c)return;c.style.outline='3px solid #c8452f';c.style.outlineOffset='4px';c.scrollIntoView({block:'center'});},450);});</script>`;
+        return { html: html.replace(/<\/body>/i, () => `${reperer}</body>`), page };
     }
 
     // ---------- Publication ----------
@@ -304,9 +355,19 @@ export class SiteService implements OnApplicationBootstrap {
         };
     }
 
-    private async construire(type: SiteItemType): Promise<any[]> {
-        const tous = await this.repo.find({ where: { type }, order: { ordre: 'ASC', nom: 'ASC' } });
-        const items = tous.filter((i) => !i.parent_id);
+    /**
+     * Données du site pour un type. `apercu` : fiche à montrer même si elle est masquée ou à valider
+     * (et, avec `seule`, uniquement elle), pour l'aperçu dans l'app. Sans `apercu`, ce sont les données publiées.
+     */
+    private async construire(type: SiteItemType, apercu?: { id: string; seule: boolean }): Promise<any[]> {
+        // Les brouillons à valider (et les modèles d'une collection à valider) ne partent jamais sur le site.
+        const brut = await this.repo.find({ where: { type }, order: { ordre: 'ASC', nom: 'ASC' } });
+        const garder = (i: SiteItem) => apercu && (i.id === apercu.id || i.parent_id === apercu.id);
+        const brouillons = new Set(brut.filter((i) => i.a_valider && !garder(i)).map((i) => i.id));
+        const tous = brut
+            .filter((i) => garder(i) || (!i.a_valider && !(i.parent_id && brouillons.has(i.parent_id))))
+            .map((i) => (apercu && i.id === apercu.id ? Object.assign(new SiteItem(), i, { visible: true }) : i));
+        const items = tous.filter((i) => !i.parent_id && (!apercu?.seule || i.id === apercu.id));
         const enfantsDe = new Map<string, SiteItem[]>();
         for (const e of tous.filter((i) => i.parent_id && i.visible)) enfantsDe.set(e.parent_id!, [...(enfantsDe.get(e.parent_id!) ?? []), e]);
         const base = this.r2.publicUrl;

@@ -1,4 +1,5 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { correspondRecherche } from '@shared';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -88,16 +89,16 @@ export class ClientsPageComponent implements OnInit {
   });
 
   readonly filtres = computed<FicheClient[]>(() => {
-    const termes = normaliser(this.recherche()).split(/\s+/).filter(Boolean);
+    const recherche = this.recherche().trim();
     const telRecherche = this.recherche().replace(/\D/g, '');
     let list = this.clients().filter((c) => {
       if (this.filtre() === 'en_cours' && c.stats.nb_en_cours === 0) return false;
       if (this.filtre() === 'a_payer' && c.stats.reste_a_payer <= 0) return false;
-      if (termes.length === 0) return true;
-      const texte = normaliser([c.prénom, c.nom, c.société, c.mail, c.adresse, c.tva].join(' '));
+      if (!recherche) return true;
+      const texte = [c.prénom, c.nom, c.société, c.mail, c.adresse, c.tva].join(' ');
       const tel = (c.téléphone || '').replace(/\D/g, '');
       if (telRecherche.length >= 4 && tel.includes(telRecherche)) return true;
-      return termes.every((t) => texte.includes(t));
+      return correspondRecherche(texte, recherche);
     });
     const tri = this.tri();
     list = [...list].sort((a, b) => {

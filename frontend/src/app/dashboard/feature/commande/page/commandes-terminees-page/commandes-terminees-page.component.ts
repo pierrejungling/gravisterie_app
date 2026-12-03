@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal, WritableSignal, computed, DestroyRef } from '@angular/core';
+import { correspondRecherche } from '@shared';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -97,7 +98,7 @@ export class CommandesTermineesPageComponent implements OnInit {
   /** Groupes de la section affichée, filtrés par la recherche et « non payé ». */
   groupesVue = computed(() => {
     const section = this.section();
-    const mots = this.normaliser(this.filtre()).split(' ').filter(Boolean);
+    const recherche = this.filtre().trim();
     const nonPaye = this.filtreNonPaye();
     const forcer = this.filtreActif();
     const ouverts = this.expandedPeriodKeys();
@@ -108,9 +109,8 @@ export class CommandesTermineesPageComponent implements OnInit {
       .map(group => {
         const lignes = group.commandes.filter(c => {
           if (nonPaye && !this.isCommandeNonPayee(c)) return false;
-          if (!mots.length) return true;
-          const texte = this.normaliser(`${c.produit || ''} ${c.client?.nom || ''} ${c.client?.prénom || ''} ${c.client?.['société'] || ''}`);
-          return mots.every(m => texte.includes(m));
+          if (!recherche) return true;
+          return correspondRecherche(`${c.id_commande || ''} ${c.produit || ''} ${c.description || ''} ${c.client?.nom || ''} ${c.client?.prénom || ''} ${c.client?.['société'] || ''}`, recherche);
         });
         return {
           ...group,
@@ -123,9 +123,6 @@ export class CommandesTermineesPageComponent implements OnInit {
 
   nbAffichees = computed(() => this.groupesVue().reduce((n, g) => n + g.lignes.length, 0));
 
-  private normaliser(texte: string): string {
-    return (texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-  }
 
   choisirSection(section: PeriodSection): void {
     this.section.set(section);

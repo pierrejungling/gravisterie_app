@@ -37,6 +37,13 @@ export class SiteItem {
     @Column({ type: 'int', default: 0 })
     ordre: number;
 
+    /**
+     * Brouillon à valider (fiches créées par Claude) : jamais publié sur le site
+     * tant que Pierre ne l'a pas validé dans l'app.
+     */
+    @Column({ type: 'boolean', default: false })
+    a_valider: boolean;
+
     /** Clés R2 des images (ex. img/boucles/abc.webp), la première est l'image principale. */
     @Column({ type: 'jsonb', default: () => "'[]'" })
     images: string[];
@@ -47,4 +54,12 @@ export class SiteItem {
 
     @Column({ type: 'timestamptz', default: () => 'now()' })
     date_maj: Date;
+
+    /** Date d'ajout de la fiche (tri « dernier ajout »). Les fiches existantes prennent la date de la mise à jour du schéma. */
+    @Column({ type: 'timestamptz', default: () => 'now()' })
+    date_creation: Date;
+
+    /** Dernière modification du contenu (nom, textes, photos…), sans compter les changements d'ordre. */
+    @Column({ type: 'timestamptz', default: () => 'now()' })
+    date_modif: Date;
 }

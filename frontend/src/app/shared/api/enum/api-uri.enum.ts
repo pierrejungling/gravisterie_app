@@ -5,6 +5,7 @@ export enum ApiURI {
   AJOUTER_COMMANDE = 'commande/ajouter',
   LISTE_COMMANDES = 'commande/liste',
   RECHERCHE_COMMANDES = 'commande/recherche',
+  RECHERCHE_GLOBALE = 'recherche',
   UPDATE_STATUT_COMMANDE = 'commande/statut',
   GET_COMMANDE_BY_ID = 'commande',
   UPDATE_COMMANDE = 'commande',

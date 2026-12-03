@@ -52,6 +52,11 @@ export class SiteApiService {
     return this.api.put(`site/items/${id}/images`, { images } as any).pipe(map((r) => (r.result && r.data ? (r.data as SiteItem) : null)));
   }
 
+  /** Page du site (boutique ou projets) avec cette fiche, même masquée ou à valider. */
+  apercu(id: string, seule: boolean, theme: 'light' | 'dark'): Observable<{ html: string; page: string } | null> {
+    return this.api.get(`site/items/${id}/apercu?seule=${seule ? 1 : 0}&theme=${theme}`).pipe(map((r) => (r.result && r.data ? (r.data as { html: string; page: string }) : null)));
+  }
+
   publier(): Observable<SitePublication | null> {
     return this.api.post('site/publier', {} as any).pipe(map((r) => (r.result && r.data ? (r.data as SitePublication) : null)));
   }

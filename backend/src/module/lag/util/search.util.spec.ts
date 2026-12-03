@@ -33,6 +33,29 @@ describe('search.util', () => {
             expect(matchesFlexibleSearch('Plaque personnalisée Martin', 'personnalise')).toBe(true);
         });
 
+        it('trouve serre-livre écrit de plusieurs façons', () => {
+            for (const q of ['serres livre', 'serre livre', 'serrelivre', 'serres-livres', 'Serre-Livres', 'sere livre']) {
+                expect(matchesFlexibleSearch('Serre-livre chat en bois', q)).toBe(true);
+            }
+        });
+
+        it('trouve un mot séparé tapé collé et inversement', () => {
+            expect(matchesFlexibleSearch('Porte clés gravé', 'porteclé')).toBe(true);
+            expect(matchesFlexibleSearch('Porteclé gravé', 'porte cle')).toBe(true);
+        });
+
+        it('ne confond pas deux mots qui ne diffèrent que par la première lettre', () => {
+            expect(matchesFlexibleSearch('Verres gravés', 'serres')).toBe(false);
+        });
+
+        it('ne prend pas un mot plus court du texte pour la recherche entière', () => {
+            expect(matchesFlexibleSearch('Gravure test laser', 'testevent')).toBe(false);
+        });
+
+        it('ne confond pas un mot court avec tout', () => {
+            expect(matchesFlexibleSearch('Lampe en bois', 'chat')).toBe(false);
+        });
+
         it('rejette une requête sans correspondance', () => {
             expect(matchesFlexibleSearch('Plaque personnalisée Martin', 'zucchini')).toBe(false);
         });

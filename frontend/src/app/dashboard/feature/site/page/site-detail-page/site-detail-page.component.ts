@@ -3,14 +3,15 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DialogueService, HeaderComponent } from '@shared';
+import { DialogueService, HeaderComponent, VisionneuseComponent } from '@shared';
 import { RealtimeService } from '@api';
 import { SiteStatutComponent } from '../../component/site-statut/site-statut.component';
+import { SiteApercuComponent } from '../../component/site-apercu/site-apercu.component';
 import { SiteApiService } from '../../service/site-api.service';
 import { CATEGORIES_SITE, SiteItem, SiteType } from '../../model/site.interface';
 
 /** Champs de `donnees` gérés par le formulaire ; les autres vont dans « Champs avancés ». */
-const CHAMPS_FORMULAIRE = ['price', 'material', 'dimensions', 'description', 'keywords', 'features', 'inStock', 'customizable', 'client'];
+const CHAMPS_FORMULAIRE = ['price', 'material', 'dimensions', 'description', 'keywords', 'features', 'priceDetails', 'inStock', 'customizable', 'client'];
 
 export interface Fiche {
   nom: string;
@@ -23,7 +24,10 @@ export interface Fiche {
   dimensions: string;
   description: string;
   motsCles: string;
+  /** Une caractéristique par ligne (affichées comme des boîtes séparées). */
   caracteristiques: string;
+  /** Détails de prix (priceDetails), une ligne par détail. */
+  detailsPrix: string;
   enStock: boolean;
   personnalisable: boolean;
   client: string;
@@ -37,6 +41,7 @@ const UNITES: { cle: keyof Fiche; label: string; produit?: boolean; projet?: boo
   { cle: 'categories', label: 'Catégories' },
   { cle: 'visible', label: 'Visible sur le site' },
   { cle: 'prix', label: 'Prix affiché' },
+  { cle: 'detailsPrix', label: 'Détails de prix' },
   { cle: 'materiau', label: 'Matériau' },
   { cle: 'dimensions', label: 'Dimensions' },
   { cle: 'client', label: 'Client', projet: true },
@@ -70,7 +75,7 @@ const instantane = (f: Fiche): Record<string, string> => Object.fromEntries(UNIT
 @Component({
   selector: 'app-site-detail-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, HeaderComponent, SiteStatutComponent],
+  imports: [CommonModule, FormsModule, RouterLink, HeaderComponent, SiteStatutComponent, VisionneuseComponent, SiteApercuComponent],
   templateUrl: './site-detail-page.component.html',
   styleUrl: './site-detail-page.component.scss',
 })
@@ -97,6 +102,13 @@ export class SiteDetailPageComponent implements OnInit, OnDestroy {
   readonly majIntegrees = signal<string[]>([]);
   readonly conflits = signal<ConflitFiche[]>([]);
   readonly onglet = signal<'infos' | 'photos' | 'site'>('infos');
+  /** Photo ouverte en grand (index), ou null. */
+  readonly visionneuse = signal<number | null>(null);
+  /** Glisser-déposer des photos : photo déplacée et emplacement visé. */
+  readonly photoGlissee = signal<number | null>(null);
+  readonly photoCible = signal<number | null>(null);
+  /** Aperçu (carte et page du site) en fenêtre. */
+  readonly apercuOuvert = signal(false);
   readonly nouvelleCategorie = signal('');
   readonly fiche = signal<Fiche>(this.ficheVide('produit'));
 
@@ -159,7 +171,7 @@ export class SiteDetailPageComponent implements OnInit, OnDestroy {
   // ---------- Chargement ----------
 
   private ficheVide(type: SiteType): Fiche {
-    return { nom: '', slug: '', type, categories: [], visible: true, prix: '', materiau: '', dimensions: '', description: '', motsCles: '', caracteristiques: '', enStock: true, personnalisable: false, client: '', avance: '' };
+    return { nom: '', slug: '', type, categories: [], visible: true, prix: '', materiau: '', dimensions: '', description: '', motsCles: '', caracteristiques: '', detailsPrix: '', enStock: true, personnalisable: false, client: '', avance: '' };
   }
 
   private ficheDepuis(i: SiteItem): Fiche {
@@ -177,6 +189,7 @@ export class SiteDetailPageComponent implements OnInit, OnDestroy {
       description: d['description'] ?? '',
       motsCles: (d['keywords'] ?? []).join(', '),
       caracteristiques: (d['features'] ?? []).join('\n'),
+      detailsPrix: (Array.isArray(d['priceDetails']) ? d['priceDetails'] : d['priceDetails'] ? [String(d['priceDetails'])] : []).join('\n'),
       enStock: d['inStock'] !== false,
       personnalisable: !!d['customizable'],
       client: d['client'] ?? '',
@@ -444,7 +457,11 @@ export class SiteDetailPageComponent implements OnInit, OnDestroy {
     if (f.dimensions.trim()) d['dimensions'] = f.dimensions.trim();
     d['description'] = f.description.trim();
     d['keywords'] = f.motsCles.split(',').map((m) => m.trim()).filter(Boolean);
-    d['features'] = f.caracteristiques.split('\n').map((m) => m.trim()).filter(Boolean);
+    const propre = (v: string) => v.split('\n').map((m) => m.replace(/\u200b/g, '').trim()).filter(Boolean);
+    d['features'] = propre(f.caracteristiques);
+    const detailsPrix = propre(f.detailsPrix);
+    if (detailsPrix.length) d['priceDetails'] = detailsPrix;
+    else delete d['priceDetails'];
     if (f.type === 'produit' && !this.item()?.parent) {
       d['inStock'] = f.enStock;
       d['customizable'] = f.personnalisable;
@@ -662,5 +679,135 @@ export class SiteDetailPageComponent implements OnInit, OnDestroy {
 
   miniature(u: string): string {
     return u.replace(/\.webp$/, '-sm.webp');
+  }
+
+  // ---------- Listes en boîtes (caractéristiques, détails de prix) ----------
+
+  /** Lignes d'une liste éditée en boîtes : les lignes vides restent tant qu'on édite. */
+  lignes(cle: 'caracteristiques' | 'detailsPrix'): string[] {
+    const v = this.fiche()[cle];
+    return v === '' ? [] : v.split('\n');
+  }
+
+  sansMarqueur(l: string): string {
+    return l.replace(/\u200b/g, '');
+  }
+
+  /** Lecture : uniquement les lignes remplies. */
+  lignesRemplies(cle: 'caracteristiques' | 'detailsPrix'): string[] {
+    return this.lignes(cle).map((l) => l.replace(/\u200b/g, '').trim()).filter(Boolean);
+  }
+
+  majLigne(cle: 'caracteristiques' | 'detailsPrix', n: number, valeur: string): void {
+    const l = this.lignes(cle);
+    l[n] = valeur.replace(/\n/g, ' ').replace(/\u200b/g, '');
+    const v = l.join('\n');
+    // Une boîte seule et vide doit rester affichée pendant la frappe.
+    this.maj(cle, v === '' ? '\u200b' : v);
+  }
+
+  ajouterLigne(cle: 'caracteristiques' | 'detailsPrix', apres?: number): void {
+    const l = this.lignes(cle);
+    const pos = apres === undefined ? l.length : apres + 1;
+    l.splice(pos, 0, '');
+    // Une seule ligne vide s'écrit « » : on garde un marqueur pour que la boîte apparaisse.
+    this.maj(cle, l.length === 1 ? '\u200b' : l.join('\n'));
+    this.focusBoite(cle, pos);
+  }
+
+  /** Place le curseur dans une boîte dès qu'elle est affichée. */
+  private focusBoite(cle: string, pos: number, essai = 0): void {
+    requestAnimationFrame(() => {
+      const input = document.querySelectorAll<HTMLInputElement>(`[data-liste="${cle}"] input`)[pos];
+      if (input) input.focus();
+      else if (essai < 10) this.focusBoite(cle, pos, essai + 1);
+    });
+  }
+
+  retirerLigne(cle: 'caracteristiques' | 'detailsPrix', n: number): void {
+    const l = this.lignes(cle);
+    l.splice(n, 1);
+    this.maj(cle, l.join('\n'));
+  }
+
+  /** Entrée dans une boîte : nouvelle boîte juste en dessous. Retour arrière dans une boîte vide : la retire. */
+  toucheLigne(cle: 'caracteristiques' | 'detailsPrix', n: number, event: KeyboardEvent): void {
+    const input = event.target as HTMLInputElement;
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      this.ajouterLigne(cle, n);
+    } else if (event.key === 'Backspace' && input.value.replace('\u200b', '') === '' && this.lignes(cle).length > 0) {
+      event.preventDefault();
+      this.retirerLigne(cle, n);
+      this.focusBoite(cle, Math.max(0, n - 1));
+    }
+  }
+
+  // ---------- Photos : glisser-déposer et visionneuse ----------
+
+  debutGlisserPhoto(n: number, event: DragEvent): void {
+    this.photoGlissee.set(n);
+    event.dataTransfer?.setData('text/plain', String(n));
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
+  }
+
+  survolPhoto(n: number, event: DragEvent): void {
+    if (this.photoGlissee() === null) return;
+    event.preventDefault();
+    this.photoCible.set(n);
+  }
+
+  finGlisserPhoto(): void {
+    this.photoGlissee.set(null);
+    this.photoCible.set(null);
+  }
+
+  deposerPhoto(n: number, event: DragEvent): void {
+    event.preventDefault();
+    const depuis = this.photoGlissee();
+    this.finGlisserPhoto();
+    const i = this.item();
+    if (!i || depuis === null || depuis === n) return;
+    const images = [...i.images];
+    const urls = [...i.imagesUrl];
+    const [k] = images.splice(depuis, 1);
+    const [u] = urls.splice(depuis, 1);
+    images.splice(n, 0, k);
+    urls.splice(n, 0, u);
+    // Affichage immédiat, puis enregistrement.
+    this.item.set({ ...i, images, imagesUrl: urls });
+    this.api.definirImages(i.id, images).subscribe((maj) => {
+      if (maj) this.appliquerPhotos(maj);
+      else {
+        this.item.set(i);
+        this.erreur.set("L'ordre des photos n'a pas pu être enregistré.");
+      }
+    });
+  }
+
+  ouvrirPhoto(n: number): void {
+    this.visionneuse.set(n);
+  }
+
+  // ---------- Retour, validation ----------
+
+  /** Retour à la liste : elle retrouve sa recherche, son filtre, son tri et sa position. */
+  retourListe(): void {
+    this.router.navigate(['/dashboard', 'site']);
+  }
+
+  /** Brouillon créé par Claude : le valider le publie sur le site (quelques secondes plus tard). */
+  validerFiche(): void {
+    const i = this.item();
+    if (!i) return;
+    this.enCours.set(true);
+    this.api.modifier(i.id, { a_valider: false }).subscribe((maj) => {
+      this.enCours.set(false);
+      if (maj) {
+        this.charger(this.avecLiens(maj));
+        this.message.set('Fiche validée : elle part sur le site.');
+        setTimeout(() => this.message.set(''), 4000);
+      } else this.erreur.set("La fiche n'a pas pu être validée.");
+    });
   }
 }

@@ -87,6 +87,8 @@
     <article
       *ngFor="let bon of bonsVisibles()"
       class="bc-ligne"
+      [attr.id]="'bon-' + bon.id_bon"
+      [class.is-evidence]="bonEnEvidence() === bon.id_bon"
       [class.is-edition]="isEditing(bon)"
       [class.bc-ligne--expire]="onglet() === 'expires'"
       [class.bc-ligne--utilise]="bon.utilise">

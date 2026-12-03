@@ -38,6 +38,12 @@ export class SiteController {
         return this.site.categories();
     }
 
+    @Get('items/:id/apercu')
+    @ApiOperation({ summary: "Page du site (boutique ou projets) avec cette fiche, même masquée ou à valider, pour l'aperçu dans l'app. seule=1 : uniquement sa carte." })
+    apercu(@Param('id') id: string, @Query('seule') seule?: string, @Query('theme') theme?: string) {
+        return this.site.apercu(id, seule === '1' || seule === 'true', theme === 'dark' ? 'dark' : 'light');
+    }
+
     @Get('items/:id')
     obtenir(@Param('id') id: string) {
         return this.site.obtenir(id);

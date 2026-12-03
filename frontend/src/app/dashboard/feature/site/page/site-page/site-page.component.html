@@ -7,9 +7,9 @@
       <h1>Site web</h1>
     </div>
     <div class="gv-page-head__actions">
-      <div class="gv-tabs" role="tablist">
-        <button type="button" [class.is-active]="vue() === 'produit'" (click)="changerVue('produit')">Produits</button>
-        <button type="button" [class.is-active]="vue() === 'projet'" (click)="changerVue('projet')">Projets</button>
+      <div class="gv-tabs" role="tablist" [class.is-mixte]="melange()">
+        <button type="button" [class.is-active]="!melange() && vue() === 'produit'" (click)="changerVue('produit')">Produits</button>
+        <button type="button" [class.is-active]="!melange() && vue() === 'projet'" (click)="changerVue('projet')">Projets</button>
       </div>
       <app-site-statut class="sp-statut"></app-site-statut>
       <button type="button" class="gv-btn" (click)="publier()" title="Régénérer les données du site (automatique après chaque modification)">Republier</button>
@@ -22,8 +22,34 @@
   @if (publication()) { <div class="sp-info">{{ publication() }}</div> }
   @if (erreur()) { <div class="gv-error">{{ erreur() }}</div> }
 
+  @if (nbAValider() > 0) {
+    <button type="button" class="sp-avalider" [class.is-on]="filtreAValider()" (click)="basculerAValider()">
+      <span class="sp-avalider__point" aria-hidden="true"></span>
+      <strong>{{ nbAValider() }} fiche{{ nbAValider() > 1 ? 's' : '' }} à valider</strong>
+      <span>créée{{ nbAValider() > 1 ? 's' : '' }} par Claude, pas encore sur le site</span>
+      <em>{{ filtreAValider() ? 'Tout afficher' : 'Voir' }}</em>
+    </button>
+  }
+
   <div class="sp-filtres">
-    <input class="gv-input" type="search" placeholder="Rechercher un nom…" [ngModel]="recherche()" (ngModelChange)="recherche.set($event)" />
+    <div class="sp-filtres__ligne">
+      <div class="sp-recherche">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="gv-input" type="search" placeholder="Rechercher un produit ou un projet…" aria-label="Rechercher un produit ou un projet" [ngModel]="recherche()" (ngModelChange)="recherche.set($event)" />
+      </div>
+      <label class="sp-tri">
+        <span>Trier</span>
+        <select class="gv-input" [ngModel]="tri()" (ngModelChange)="choisirTri($event)" aria-label="Trier les fiches">
+          @for (t of trisDisponibles; track t.valeur) { <option [ngValue]="t.valeur">{{ t.label }}</option> }
+        </select>
+      </label>
+    </div>
+    @if (enRecherche()) {
+      <div class="sp-resume-recherche">
+        {{ nbProduitsVisibles() }} produit{{ nbProduitsVisibles() > 1 ? 's' : '' }} et {{ nbProjetsVisibles() }} projet{{ nbProjetsVisibles() > 1 ? 's' : '' }} trouvés
+        <button type="button" class="sp-lien" (click)="recherche.set('')">Effacer la recherche</button>
+      </div>
+    }
     <div class="sp-cats">
       <button type="button" class="gv-chip" [class.is-active]="categorie() === 'toutes'" (click)="categorie.set('toutes')">Toutes {{ compte('toutes') }}</button>
       @for (c of categoriesVue(); track c) {
@@ -41,6 +67,7 @@
       <button type="button" class="gv-btn gv-btn--sm" (click)="ajouterCategorieAuLot()">Ajouter à</button>
       <button type="button" class="gv-btn gv-btn--sm" (click)="masquerLot(false)">Masquer</button>
       <button type="button" class="gv-btn gv-btn--sm" (click)="masquerLot(true)">Afficher</button>
+      @if (nbAValider()) { <button type="button" class="gv-btn gv-btn--sm gv-btn--primary" (click)="validerLot()">Valider et publier</button> }
     </div>
   }
 
@@ -54,9 +81,13 @@
       @if (nbModeles() && vue() === 'produit') {
         <label><input type="checkbox" [checked]="afficherModeles()" (change)="afficherModeles.set(!afficherModeles())" /> Afficher les modèles des collections</label>
       }
+      @if (ordreSite()) {
       <span class="sp-aide">
         Sur le site : 12 fiches par page@if (pagesSite().gravitag) { (9 en page 1, le bloc Gravitag prend 3 places)} · {{ pagesSite().nb }} page{{ pagesSite().nb > 1 ? 's' : '' }} avec ce filtre · glisse une carte sur une autre pour changer l'ordre
       </span>
+      } @else {
+        <span class="sp-aide">Repasse en « Ordre du site » sans recherche pour voir les pages et réordonner</span>
+      }
     </div>
     <div class="sp-grille">
       @for (a of affichage(); track a.i.id) {
@@ -70,11 +101,12 @@
         <article
           class="sp-carte gv-panel"
           [class.is-masque]="!i.visible"
+          [class.is-brouillon]="i.a_valider"
           [class.is-sel]="selection().has(i.id)"
           [class.sp-carte--modele]="!!i.parent_id"
           [class.is-glisse]="glisse() === i.id"
           [class.is-cible]="cible() === i.id"
-          draggable="true"
+          [attr.draggable]="ordreSite() ? 'true' : null"
           (dragstart)="debutGlisser(i, $event)"
           (dragover)="survolGlisser(i, $event)"
           (drop)="deposer(i, $event)"
@@ -93,10 +125,15 @@
               @if (!i.visible) { · masqué }
             </span>
             <span class="sp-tags">
+              @if (melange()) { <span class="sp-tag sp-tag--type" [class.sp-tag--projet]="i.type === 'projet'">{{ libelleType(i) }}</span> }
+              @if (i.a_valider) { <span class="sp-tag sp-tag--avalider">À valider</span> }
               @if (i.parent_id) { <span class="sp-tag sp-tag--modele">Modèle · {{ collectionDe(i) }}</span> }
               @else { @for (c of i.categories; track c) { <span class="sp-tag">{{ libelle(c) }}</span> } }
             </span>
           </button>
+          @if (i.a_valider) {
+            <button type="button" class="sp-valider gv-btn gv-btn--sm gv-btn--primary" (click)="valider(i, $event)">Valider et publier</button>
+          }
         </article>
       }
     </div>

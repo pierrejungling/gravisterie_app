@@ -7,6 +7,8 @@ export interface SiteItem {
   nom: string;
   categories: string[];
   visible: boolean;
+  /** Brouillon à valider (créé par Claude) : hors du site tant qu'il n'est pas validé. */
+  a_valider?: boolean;
   ordre: number;
   images: string[];
   imagesUrl: string[];
@@ -18,6 +20,8 @@ export interface SiteItem {
   parent?: { id: string; nom: string; slug: string } | null;
   donnees: Record<string, any>;
   date_maj: string;
+  date_creation?: string;
+  date_modif?: string;
 }
 
 export interface SiteItemPayload {
@@ -27,6 +31,7 @@ export interface SiteItemPayload {
   nom?: string;
   categories?: string[];
   visible?: boolean;
+  a_valider?: boolean;
   ordre?: number;
   donnees?: Record<string, any>;
   /** Version (date_maj) ouverte par l'utilisateur ; le serveur refuse si elle est périmée. */

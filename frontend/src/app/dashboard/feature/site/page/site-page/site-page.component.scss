@@ -18,9 +18,143 @@
   gap: 0.6rem;
   margin-bottom: 0.9rem;
 
-  .gv-input {
-    max-width: 320px;
+}
+
+.sp-filtres__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.sp-recherche {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 460px;
+
+  svg {
+    position: absolute;
+    left: 0.7rem;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translateY(-50%);
+    fill: none;
+    stroke: var(--gv-muted);
+    stroke-width: 1.8;
+    pointer-events: none;
   }
+
+  .gv-input {
+    width: 100%;
+    padding-left: 2.1rem;
+  }
+}
+
+.sp-tri {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--gv-muted);
+
+  select {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.sp-resume-recherche {
+  font-size: 0.8rem;
+  color: var(--gv-muted);
+}
+
+.sp-lien {
+  margin-left: 0.6rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--gv-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Onglets estompés quand la liste mélange produits et projets (recherche ou brouillons) */
+.gv-tabs.is-mixte {
+  opacity: 0.6;
+}
+
+/* ---------- Brouillons à valider (fiches créées par Claude) ---------- */
+.sp-avalider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.7rem;
+  width: 100%;
+  margin: 0 0 0.9rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px dashed var(--gv-accent);
+  background: var(--gv-accent-soft);
+  color: var(--gv-ink);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 120ms ease;
+
+  span { color: var(--gv-muted); }
+
+  em {
+    margin-left: auto;
+    font-style: normal;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gv-accent);
+  }
+
+  &:active { transform: scale(0.99); }
+
+  &.is-on {
+    border-style: solid;
+  }
+}
+
+.sp-avalider__point {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gv-accent);
+  flex-shrink: 0;
+}
+
+.sp-carte.is-brouillon {
+  outline: 1px dashed var(--gv-accent);
+  outline-offset: -1px;
+}
+
+.sp-tag--avalider {
+  border-color: var(--gv-accent);
+  background: var(--gv-accent);
+  color: var(--gv-accent-contrast);
+}
+
+.sp-tag--type {
+  border-color: var(--gv-ok);
+  color: var(--gv-ok);
+}
+
+.sp-tag--projet {
+  border-color: #8a6fb0;
+  color: #8a6fb0;
+}
+
+.sp-valider {
+  margin: 0 0.7rem 0.7rem;
+  width: calc(100% - 1.4rem);
+  justify-content: center;
 }
 
 .sp-cats {
@@ -160,8 +294,11 @@
   }
 }
 
-.sp-carte {
+.sp-carte[draggable='true'] {
   cursor: grab;
+}
+
+.sp-carte {
 
   &.is-glisse {
     opacity: 0.4;

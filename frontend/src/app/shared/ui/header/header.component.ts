@@ -6,11 +6,34 @@ import { TokenService, ApiService, ApiURI, AuthSessionService, RealtimeService }
 import { filter, debounceTime, distinctUntilChanged, switchMap, catchError, map, finalize } from 'rxjs/operators';
 import { Subject, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Commande, StatutCommande } from '../../../dashboard/feature/commande/model/commande.interface';
 import { SafeSvgPipe } from './safe-svg.pipe';
 import { LigneDuJourComponent } from '../deco/ligne-du-jour.component';
 import { OngletsCommandesComponent } from '../../../dashboard/feature/commande/component/onglets-commandes/onglets-commandes.component';
 import { CommandeOngletsService } from '../../../dashboard/feature/commande/service/commande-onglets.service';
+
+/** Une ligne de la recherche globale (même forme que le serveur, GET /recherche). */
+export type TypeResultat = 'commande' | 'client' | 'produit' | 'projet' | 'evenement' | 'bon';
+export interface ResultatRecherche {
+  type: TypeResultat;
+  id: string;
+  titre: string;
+  detail: string;
+  etat: string | null;
+  ton: 'ok' | 'attente' | 'alerte' | 'neutre';
+  date: string | null;
+  image: string | null;
+  score: number;
+}
+
+/** Ordre et libellés des familles de résultats. */
+const FAMILLES: { type: TypeResultat; label: string; court: string }[] = [
+  { type: 'commande', label: 'Commandes', court: 'Commande' },
+  { type: 'client', label: 'Clients', court: 'Client' },
+  { type: 'produit', label: 'Produits du site', court: 'Produit' },
+  { type: 'projet', label: 'Projets du site', court: 'Projet' },
+  { type: 'evenement', label: 'Événements', court: 'Événement' },
+  { type: 'bon', label: 'Bons cadeaux', court: 'Bon' },
+];
 
 interface NavItem {
   label: string;
@@ -40,6 +63,7 @@ export class HeaderComponent implements AfterViewInit {
   private readonly searchInput$ = new Subject<string>();
   private readonly searchMinLength = 2;
   private readonly searchMaxResults = 8;
+  readonly familles = FAMILLES;
   
   /** Entrées du menu (ordinateur : menu latéral ; téléphone : barre du bas + « Plus »). */
   readonly navItems: NavItem[] = [
@@ -146,7 +170,35 @@ export class HeaderComponent implements AfterViewInit {
   searchFocused = signal<boolean>(false);
   searchLoading = signal<boolean>(false);
   searchOpen = signal<boolean>(false);
-  searchResults = signal<Commande[]>([]);
+  searchResults = signal<ResultatRecherche[]>([]);
+  /** Famille affichée (« tout » par défaut) et ordre des résultats, mémorisés entre deux recherches. */
+  searchFamille = signal<TypeResultat | 'tout'>((localStorage.getItem('gv-recherche-famille') as TypeResultat | 'tout') || 'tout');
+  searchTri = signal<'pertinence' | 'recent'>(localStorage.getItem('gv-recherche-tri') === 'recent' ? 'recent' : 'pertinence');
+  /** Ligne surlignée au clavier (flèches haut et bas). */
+  searchActif = signal<number>(0);
+
+  /** Nombre de résultats par famille, pour les puces de filtre. */
+  searchCompteurs = computed(() => {
+    const m = new Map<string, number>();
+    for (const r of this.searchResults()) m.set(r.type, (m.get(r.type) ?? 0) + 1);
+    return m;
+  });
+
+  /** Groupes affichés : par famille (pertinence) ou une seule liste du plus récent au plus ancien. */
+  searchGroupes = computed(() => {
+    const famille = this.searchFamille();
+    const liste = this.searchResults().filter((r) => famille === 'tout' || r.type === famille);
+    if (this.searchTri() === 'recent') {
+      const triee = [...liste].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      return triee.length ? [{ label: 'Du plus récent au plus ancien', resultats: triee }] : [];
+    }
+    return FAMILLES
+      .map((f) => ({ label: f.label, resultats: liste.filter((r) => r.type === f.type).sort((a, b) => b.score - a.score) }))
+      .filter((g) => g.resultats.length > 0);
+  });
+
+  /** Résultats dans l'ordre affiché, pour la navigation au clavier. */
+  searchAplatis = computed(() => this.searchGroupes().flatMap((g) => g.resultats));
 
   @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
   showBackButton = computed(() => {
@@ -187,27 +239,30 @@ export class HeaderComponent implements AfterViewInit {
           if (trimmed.length < this.searchMinLength) {
             this.searchLoading.set(false);
             this.searchResults.set([]);
-            return of([] as Commande[]);
+            return of([] as ResultatRecherche[]);
           }
 
           this.searchLoading.set(true);
-          return this.apiService.getWithQuery(ApiURI.RECHERCHE_COMMANDES, {
+          return this.apiService.getWithQuery(ApiURI.RECHERCHE_GLOBALE, {
             q: trimmed,
             limit: this.searchMaxResults,
           }).pipe(
-            map((response) => (response.result && response.data ? response.data as Commande[] : [])),
+            map((response) => (response.result && response.data ? response.data as ResultatRecherche[] : [])),
             catchError((error) => {
-              console.error('Erreur lors de la recherche de commandes:', error);
-              return of([] as Commande[]);
+              console.error('Erreur lors de la recherche :', error);
+              return of([] as ResultatRecherche[]);
             }),
             finalize(() => this.searchLoading.set(false)),
           );
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((results) => this.searchResults.set(results));
+      .subscribe((results) => {
+        this.searchResults.set(results);
+        this.searchActif.set(0);
+      });
 
-    this.realtime.on('commande')
+    this.realtime.on('commande', 'site', 'evenement', 'bon', 'client')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.refreshOpenSearch());
 
@@ -333,12 +388,12 @@ export class HeaderComponent implements AfterViewInit {
       return;
     }
     this.searchLoading.set(true);
-    this.apiService.getWithQuery(ApiURI.RECHERCHE_COMMANDES, {
+    this.apiService.getWithQuery(ApiURI.RECHERCHE_GLOBALE, {
       q: trimmed,
       limit: this.searchMaxResults,
     }).subscribe({
       next: (response) => {
-        this.searchResults.set(response.result && response.data ? response.data as Commande[] : []);
+        this.searchResults.set(response.result && response.data ? response.data as ResultatRecherche[] : []);
         this.searchLoading.set(false);
       },
       error: () => this.searchLoading.set(false),
@@ -361,18 +416,58 @@ export class HeaderComponent implements AfterViewInit {
 
   onSearchEnter(event: Event): void {
     event.preventDefault();
-    const results = this.searchResults();
-    if (results.length > 0) {
-      this.onSelectCommande(results[0]);
-    }
+    const liste = this.searchAplatis();
+    const choix = liste[Math.min(this.searchActif(), liste.length - 1)];
+    if (choix) this.onSelectResultat(choix);
   }
 
-  onSelectCommande(commande: Commande): void {
+  /** Flèches haut et bas : déplacent la ligne surlignée et la gardent visible. */
+  onSearchArrow(event: Event, sens: 1 | -1): void {
+    const n = this.searchAplatis().length;
+    if (!n) return;
+    event.preventDefault();
+    this.searchActif.set((this.searchActif() + sens + n) % n);
+    setTimeout(() => document.querySelector('.header__search-item.is-actif')?.scrollIntoView({ block: 'nearest' }));
+  }
+
+  choisirFamille(famille: TypeResultat | 'tout'): void {
+    this.searchFamille.set(famille);
+    this.searchActif.set(0);
+    localStorage.setItem('gv-recherche-famille', famille);
+    this.focusSearchInput();
+  }
+
+  choisirTri(tri: 'pertinence' | 'recent'): void {
+    this.searchTri.set(tri);
+    this.searchActif.set(0);
+    localStorage.setItem('gv-recherche-tri', tri);
+    this.focusSearchInput();
+  }
+
+  libelleType(type: TypeResultat): string {
+    return FAMILLES.find((f) => f.type === type)?.court ?? type;
+  }
+
+  dateResultat(r: ResultatRecherche): string {
+    if (!r.date) return '';
+    const d = new Date(r.date);
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  }
+
+  onSelectResultat(r: ResultatRecherche): void {
     this.searchFocused.set(false);
     this.searchOpen.set(false);
     this.searchQuery.set('');
     this.searchResults.set([]);
-    this.router.navigate([AppRoutes.AUTHENTICATED, 'commandes', 'detail', commande.id_commande]);
+    const base = AppRoutes.AUTHENTICATED;
+    switch (r.type) {
+      case 'commande': this.router.navigate([base, 'commandes', 'detail', r.id]); break;
+      case 'client': this.router.navigate([base, 'clients', r.id]); break;
+      case 'produit':
+      case 'projet': this.router.navigate([base, 'site', r.id]); break;
+      case 'evenement': this.router.navigate([base, 'evenements', r.id]); break;
+      case 'bon': this.router.navigate([base, 'bons'], { queryParams: { bon: r.id } }); break;
+    }
   }
 
   toggleSearch(): void {
@@ -400,64 +495,6 @@ export class HeaderComponent implements AfterViewInit {
     if (attempt < 5) {
       setTimeout(() => this.focusSearchInput(attempt + 1), 50);
     }
-  }
-
-  getCommandeTitle(commande: Commande): string {
-    return (
-      commande.produit ||
-      commande.description ||
-      commande.personnalisation?.texte ||
-      'Commande sans intitulé'
-    );
-  }
-
-  getCommandeMeta(commande: Commande): string {
-    const clientName = this.getClientName(commande.client);
-    const statusLabel = this.getCommandeStatusLabel(commande);
-    return `${clientName} • ${statusLabel}`;
-  }
-
-  getCommandeClientLabel(commande: Commande): string {
-    return this.getClientName(commande.client);
-  }
-
-  getCommandeDateLabel(commande: Commande): string {
-    if (!commande.date_commande) return 'Date inconnue';
-    const date = new Date(commande.date_commande);
-    if (Number.isNaN(date.getTime())) return 'Date inconnue';
-    return date.toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
-  }
-
-  getCommandePriceLabel(commande: Commande): string | null {
-    if (commande.prix_final === undefined || commande.prix_final === null) return null;
-    return `${commande.prix_final} €`;
-  }
-
-  getCommandeStatusLabel(commande: Commande): string {
-    if (commande.statut_commande === StatutCommande.TERMINE) return 'Terminée';
-    if (commande.statut_commande === StatutCommande.ANNULEE) return 'Annulée';
-    return 'En cours';
-  }
-
-  getCommandeStatusClass(commande: Commande): string {
-    if (commande.statut_commande === StatutCommande.TERMINE) return 'status--terminee';
-    if (commande.statut_commande === StatutCommande.ANNULEE) return 'status--annulee';
-    return 'status--en-cours';
-  }
-
-  private getClientName(client: Commande['client']): string {
-    const societe = client?.société || '';
-    const nom = client?.nom || '';
-    const prenom = client?.prénom || '';
-    const fullName = `${nom} ${prenom}`.trim();
-    if (societe && fullName) return `${societe} — ${fullName}`;
-    if (societe) return societe;
-    if (fullName) return fullName;
-    return client?.mail || client?.téléphone || 'Client inconnu';
   }
 
   onLogoLoad(): void {

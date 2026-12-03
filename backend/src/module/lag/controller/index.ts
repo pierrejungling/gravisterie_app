@@ -8,3 +8,4 @@ export * from './evenement.controller';
 
 export * from './reseaux.controller';
 export * from './site.controller';
+export * from './recherche.controller';
